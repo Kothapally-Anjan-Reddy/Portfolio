@@ -1,0 +1,136 @@
+import { motion } from 'motion/react';
+import { PROJECTS, type ProjectItem } from '../data/portfolioData';
+
+interface ProjectsSectionProps {
+  onSelectProject: (project: ProjectItem) => void;
+}
+
+export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
+  return (
+    <section
+      id="projects"
+      className="w-full border-t border-white/[0.07] bg-[#05080F]/28"
+    >
+      <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-16 lg:py-20 flex flex-col gap-gutter-xl">
+        {/* Section Header */}
+        <div className="flex flex-col gap-gutter-xs">
+          <span className="font-mono text-label-sm text-sky-400 uppercase tracking-wider">
+            Projects &amp; Research
+          </span>
+          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-white text-balance">
+            Selected Work
+          </h2>
+          <p className="font-body text-body-lg text-dark-on-surface-variant max-w-prose">
+            Engineering builds and comparative LLM research showing what each project solves, the
+            skills demonstrated, and who it helps.
+          </p>
+        </div>
+
+        {/* Clean 2x2 Project & Research Grid (No Concept Filters or Clickable Skill Pills) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+          {PROJECTS.map((project, idx) => (
+            <motion.article
+              key={project.id}
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{
+                duration: 0.3,
+                delay: idx * 0.06,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="group h-full rounded-xl glass-card border border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-gutter-lg blue-card-hover"
+            >
+              <div className="flex flex-col gap-gutter-md">
+                <div className="flex items-center justify-between gap-gutter-md">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-sky-400/30 font-mono text-[11px] text-sky-300 uppercase tracking-wider">
+                    {project.categoryLabel}
+                  </span>
+                  <span className="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">
+                    {project.year}
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-gutter-xs">
+                  <h3 className="font-title text-headline-sm text-white group-hover:text-sky-300 transition-colors line-clamp-1">
+                    {project.title}
+                  </h3>
+                  <p className="font-body text-body-md text-dark-on-surface-variant text-pretty line-clamp-3">
+                    {project.summary}
+                  </p>
+                </div>
+
+                {/* Who It Helps / Purpose Callout */}
+                <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] px-3 py-2.5">
+                  <span className="font-mono text-[10px] text-sky-400 uppercase tracking-wider block mb-0.5">
+                    Who It Helps
+                  </span>
+                  <p className="font-body text-label-sm text-dark-on-surface text-pretty leading-relaxed line-clamp-2">
+                    {project.whoItHelps}
+                  </p>
+                </div>
+
+                {/* Key Highlights Row */}
+                <div className="grid grid-cols-3 gap-gutter-sm pt-gutter-md border-t border-white/[0.08]">
+                  {project.highlights.map((metric) => (
+                    <div key={metric.label} className="flex flex-col gap-0.5 min-w-0">
+                      <span className="font-mono text-title-md text-white tabular-nums truncate">
+                        {metric.value}
+                      </span>
+                      <span className="font-body text-label-sm text-dark-on-surface-variant truncate">
+                        {metric.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Static Non-Clickable Skills Badges (Uniform Row) */}
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  {project.stack.slice(0, 5).map((tech) => (
+                    <span
+                      key={tech}
+                      className="px-2 py-0.5 rounded-md font-mono text-[11px] border bg-white/[0.04] border-white/10 text-dark-on-surface-variant select-none"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                  {project.stack.length > 5 && (
+                    <span className="px-2 py-0.5 rounded-md font-mono text-[11px] border bg-white/[0.03] border-white/10 text-sky-300 select-none">
+                      +{project.stack.length - 5} more
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Card Footer Actions */}
+              <div className="pt-gutter-md border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+                <a
+                  href={project.repositoryUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-mono text-label-sm text-sky-300 hover:text-white transition-colors"
+                >
+                  <span>Open Repository</span>
+                  <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                    open_in_new
+                  </span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => onSelectProject(project)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-label text-label-lg text-sky-300 hover:border-sky-400/60 hover:bg-blue-500/15 whitespace-nowrap shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary cursor-pointer"
+                >
+                  <span>View Details</span>
+                  <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
+                    arrow_outward
+                  </span>
+                </button>
+              </div>
+            </motion.article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

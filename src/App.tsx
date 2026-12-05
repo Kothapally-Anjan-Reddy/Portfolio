@@ -1,0 +1,252 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { MotionConfig } from 'motion/react';
+import { Navbar } from './components/Navbar';
+import { HeroSection } from './components/HeroSection';
+import { ProjectsSection } from './components/ProjectsSection';
+import { AboutSection } from './components/AboutSection';
+import { SkillsSection } from './components/SkillsSection';
+import { JourneySection } from './components/JourneySection';
+import { MemoriesEntrySection } from './components/MemoriesEntrySection';
+import { ContactSection } from './components/ContactSection';
+import { Footer } from './components/Footer';
+import { ProjectModal } from './components/ProjectModal';
+import { CredentialModal } from './components/CredentialModal';
+import { ResumeModal } from './components/ResumeModal';
+import { UniverseBackdrop } from './components/UniverseBackdrop';
+import { SectionReveal } from './components/SectionReveal';
+import { RocketSmokeTransition } from './components/RocketSmokeTransition';
+import { MemoriesSolarSystem } from './components/MemoriesSolarSystem';
+import type { CredentialCardItem, ProjectItem } from './data/portfolioData';
+
+const SECTION_IDS = ['home', 'projects', 'about', 'skills', 'journey', 'overview', 'contact'];
+
+function isExplorerHash(hash: string): boolean {
+  return hash === '#/overview' || hash === '#/memories';
+}
+
+export default function App() {
+  const [activeSection, setActiveSection] = useState('home');
+  const [viewMode, setViewMode] = useState<'portfolio' | 'memories'>(() =>
+    isExplorerHash(window.location.hash) ? 'memories' : 'portfolio'
+  );
+  const [smokePhase, setSmokePhase] = useState<'idle' | 'entering' | 'exiting'>('idle');
+
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [selectedCredential, setSelectedCredential] = useState<CredentialCardItem | null>(null);
+  const [resumeOpen, setResumeOpen] = useState(false);
+
+  // Prevents Navbar active pill from jumping across middle sections during long smooth scrolls
+  const scrollLockRef = useRef<{ targetId: string; until: number } | null>(null);
+  const savedScrollYRef = useRef<number>(0);
+
+  // Prevent browser reload scroll-restoration glitches and keep top bar visible on load
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    if (window.location.hash === '' || isExplorerHash(window.location.hash)) {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+  }, []);
+
+  // Lock body scroll when inside fullscreen Solar System Explorer
+  useEffect(() => {
+    if (viewMode === 'memories') {
+      document.documentElement.style.overflow = 'hidden';
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    } else {
+      document.documentElement.style.overflow = '';
+    }
+    return () => {
+      document.documentElement.style.overflow = '';
+    };
+  }, [viewMode]);
+
+  useEffect(() => {
+    if (viewMode !== 'portfolio') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const lock = scrollLockRef.current;
+        const now = performance.now();
+
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            if (lock && now < lock.until) {
+              if (entry.target.id === lock.targetId) {
+                scrollLockRef.current = null;
+                setActiveSection(entry.target.id);
+              }
+              continue;
+            }
+            scrollLockRef.current = null;
+            setActiveSection(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: '-30% 0px -55% 0px', threshold: 0.01 }
+    );
+
+    for (const id of SECTION_IDS) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+
+    return () => observer.disconnect();
+  }, [viewMode]);
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      if (isExplorerHash(window.location.hash)) {
+        setViewMode('memories');
+      } else {
+        setViewMode('portfolio');
+      }
+    };
+    window.addEventListener('hashchange', syncFromHash);
+    window.addEventListener('popstate', syncFromHash);
+    return () => {
+      window.removeEventListener('hashchange', syncFromHash);
+      window.removeEventListener('popstate', syncFromHash);
+    };
+  }, []);
+
+  const handleNavigateSection = useCallback((sectionId: string) => {
+    const target = document.getElementById(sectionId);
+    if (target) {
+      scrollLockRef.current = {
+        targetId: sectionId,
+        until: performance.now() + 950,
+      };
+      setActiveSection(sectionId);
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, []);
+
+  const handleEnterMemories = useCallback(() => {
+    if (smokePhase !== 'idle' || viewMode === 'memories') return;
+    savedScrollYRef.current = window.scrollY;
+    setSmokePhase('entering');
+
+    window.setTimeout(() => {
+      window.history.pushState(null, '', '#/overview');
+      setViewMode('memories');
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }, 760);
+
+    window.setTimeout(() => {
+      setSmokePhase('idle');
+    }, 1280);
+  }, [smokePhase, viewMode]);
+
+  const handleExitMemories = useCallback(() => {
+    if (smokePhase !== 'idle' || viewMode === 'portfolio') return;
+    setSmokePhase('exiting');
+
+    window.setTimeout(() => {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      setViewMode('portfolio');
+      window.requestAnimationFrame(() => {
+        const memEl = document.getElementById('overview');
+        if (memEl && savedScrollYRef.current > 0) {
+          window.scrollTo({ top: savedScrollYRef.current, behavior: 'instant' as ScrollBehavior });
+          setActiveSection('overview');
+        } else if (memEl) {
+          memEl.scrollIntoView({ behavior: 'instant' as ScrollBehavior });
+          setActiveSection('overview');
+        } else {
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+          setActiveSection('home');
+        }
+      });
+    }, 760);
+
+    window.setTimeout(() => {
+      setSmokePhase('idle');
+    }, 1280);
+  }, [smokePhase, viewMode]);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col relative overflow-x-clip bg-dark-background text-dark-on-background">
+        {/* Moving Parallax Universe & Hover Aura Across Entire Site */}
+        <UniverseBackdrop
+          activeSection={viewMode === 'memories' ? 'overview' : activeSection}
+          isBoosting={smokePhase !== 'idle'}
+        />
+
+        {/* Subtle Architectural Grid Layer */}
+        <div
+          className="pointer-events-none fixed inset-0 workspace-grid z-0"
+          aria-hidden="true"
+        />
+
+        {/* Rocket + Fire + White Smoke Screen Transition */}
+        <RocketSmokeTransition phase={smokePhase} />
+
+        {viewMode === 'memories' ? (
+          <MemoriesSolarSystem onExit={handleExitMemories} />
+        ) : (
+          <>
+            <Navbar
+              activeSection={activeSection}
+              onNavigateSection={handleNavigateSection}
+              onOpenResume={() => setResumeOpen(true)}
+            />
+
+            <main className="relative z-10 flex-1 flex flex-col pt-16">
+              <HeroSection
+                onOpenResume={() => setResumeOpen(true)}
+                onNavigateSection={handleNavigateSection}
+                onEnterMemories={handleEnterMemories}
+              />
+
+              <SectionReveal>
+                <ProjectsSection onSelectProject={(project) => setSelectedProject(project)} />
+              </SectionReveal>
+
+              <SectionReveal>
+                <AboutSection onSelectCredential={(item) => setSelectedCredential(item)} />
+              </SectionReveal>
+
+              <SectionReveal>
+                <SkillsSection />
+              </SectionReveal>
+
+              <SectionReveal>
+                <JourneySection onSelectCredential={(item) => setSelectedCredential(item)} />
+              </SectionReveal>
+
+              <SectionReveal>
+                <MemoriesEntrySection onEnterMemories={handleEnterMemories} />
+              </SectionReveal>
+
+              <SectionReveal>
+                <ContactSection onOpenResume={() => setResumeOpen(true)} />
+              </SectionReveal>
+            </main>
+
+            <Footer onOpenResume={() => setResumeOpen(true)} />
+          </>
+        )}
+
+        <ProjectModal
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
+        />
+
+        <CredentialModal
+          item={selectedCredential}
+          onClose={() => setSelectedCredential(null)}
+        />
+
+        <ResumeModal isOpen={resumeOpen} onClose={() => setResumeOpen(false)} />
+      </div>
+    </MotionConfig>
+  );
+}

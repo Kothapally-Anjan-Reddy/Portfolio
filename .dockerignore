@@ -1,0 +1,11 @@
+node_modules
+dist
+build
+.git
+.gitignore
+zip.zip
+*.log
+.env
+.env.*
+!.env.example
+design

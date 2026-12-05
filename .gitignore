@@ -1,0 +1,22 @@
+# Dependencies & Build Output
+node_modules/
+dist/
+build/
+coverage/
+
+# Archives & Temporary Artifacts
+*.zip
+*.tar.gz
+*.log
+npm-debug.log*
+
+# Environment & Local Secrets
+.env
+.env.*
+
+# Editor & OS Metadata
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
