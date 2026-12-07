@@ -355,23 +355,23 @@ export function TerminalWorkspace({
 
   const renderTerminalWindow = (isFullscreen: boolean) => (
     <div
-      className={`rounded-xl bg-white dark:bg-[#0B0C10] border border-zinc-200 dark:border-white/[0.1] overflow-hidden flex flex-col shadow-[0_20px_48px_-14px_rgba(9,9,11,0.12)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)] ${
+      className={`rounded-2xl bg-[#0B0D14]/95 border border-white/[0.09] overflow-hidden flex flex-col shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)] ${
         isFullscreen ? 'w-full h-full' : 'w-full h-full'
       }`}
     >
       {/* Terminal Title Bar */}
-      <div className="bg-zinc-100/90 dark:bg-[#121318] border-b border-zinc-200 dark:border-white/[0.08] px-gutter-md py-3 flex items-center justify-between shrink-0">
+      <div className="bg-[#111420] border-b border-white/[0.08] px-gutter-md py-2.5 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2" aria-hidden="true">
           <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
           <span className="w-2.5 h-2.5 rounded-full bg-amber-400/85" />
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
         </div>
 
-        <span className="font-mono text-label-sm text-zinc-600 dark:text-zinc-400 truncate px-2">
+        <span className="font-mono text-label-sm text-zinc-400 truncate px-2">
           anjan@developer:~
         </span>
 
-        <div className="flex items-center gap-1 text-zinc-500 dark:text-zinc-400 shrink-0">
+        <div className="flex items-center gap-1 text-zinc-400 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -381,9 +381,9 @@ export function TerminalWorkspace({
                 setMinimized((prev) => !prev);
               }
             }}
-            title={isFullscreen ? 'Minimize back to hero' : minimized ? 'Restore terminal' : 'Minimize terminal'}
+            title={isFullscreen ? 'Minimize back to wall' : minimized ? 'Restore terminal' : 'Minimize terminal'}
             aria-label={isFullscreen ? 'Minimize fullscreen terminal' : minimized ? 'Restore terminal' : 'Minimize terminal'}
-            className="p-1.5 rounded hover:bg-zinc-200/70 dark:hover:bg-white/10 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 rounded hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
           >
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
               {isFullscreen ? 'close_fullscreen' : minimized ? 'expand_content' : 'remove'}
@@ -399,7 +399,7 @@ export function TerminalWorkspace({
               }}
               title="Maximize terminal to full workspace"
               aria-label="Maximize terminal to full workspace"
-              className="p-1.5 rounded hover:bg-zinc-200/70 dark:hover:bg-white/10 hover:text-indigo-600 dark:hover:text-sky-300 transition-colors cursor-pointer"
+              className="p-1.5 rounded hover:bg-white/10 hover:text-sky-300 transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
                 open_in_full
@@ -409,26 +409,26 @@ export function TerminalWorkspace({
         </div>
       </div>
 
-      {/* Minimized State (Keeps Fixed Card Footprint so Hero Ratio Never Shifts!) */}
+      {/* Minimized State (Keeps Fixed Card Footprint) */}
       {!isFullscreen && minimized ? (
-        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center gap-3 bg-[#FAFAFA] dark:bg-[#09090D]">
-          <span className="w-10 h-10 rounded-full bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 flex items-center justify-center text-indigo-600 dark:text-sky-400 shadow-xs">
+        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center gap-3 bg-[#090B11]">
+          <span className="w-10 h-10 rounded-full bg-white/[0.04] border border-white/10 flex items-center justify-center text-sky-400">
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
               terminal
             </span>
           </span>
           <div className="flex flex-col gap-1">
-            <span className="font-mono text-label-sm text-zinc-900 dark:text-zinc-100">
+            <span className="font-mono text-label-sm text-zinc-100">
               Terminal Session Minimized
             </span>
-            <span className="font-body text-[13px] text-zinc-600 dark:text-zinc-400">
+            <span className="font-body text-[13px] text-zinc-400">
               Workspace layout stays anchored. Restore anytime.
             </span>
           </div>
           <button
             type="button"
             onClick={() => setMinimized(false)}
-            className="mt-1 px-4 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-700 dark:hover:bg-indigo-500 text-white font-mono text-label-sm transition-colors cursor-pointer"
+            className="mt-1 px-4 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-label-sm transition-colors cursor-pointer"
           >
             Restore Terminal
           </button>
@@ -436,14 +436,20 @@ export function TerminalWorkspace({
       ) : (
         <div
           onClick={() => inputRef.current?.focus()}
-          className="flex-1 min-h-0 p-4 sm:p-gutter-lg font-mono text-[13px] sm:text-mono-md flex flex-col justify-between gap-gutter-md cursor-text bg-[#FAFAFA] dark:bg-[#09090D]"
+          className="flex-1 min-h-0 p-3.5 sm:p-4 font-mono text-[12.5px] sm:text-mono-md flex flex-col justify-between gap-3 cursor-text bg-[#07090F]"
         >
           <div
             ref={scrollBodyRef}
-            className="flex-1 min-h-0 flex flex-col gap-gutter-md overflow-y-auto pr-1"
+            onWheel={(e) => {
+              const el = e.currentTarget;
+              if (el.scrollHeight > el.clientHeight) {
+                e.stopPropagation();
+              }
+            }}
+            className="flex-1 min-h-0 flex flex-col gap-2.5 overflow-y-auto overscroll-contain pr-1"
           >
             {history.length === 0 && (
-              <div className="text-zinc-500 dark:text-zinc-400 text-label-sm">
+              <div className="text-zinc-400 text-label-sm">
                 Session cleared. Type &quot;help&quot; or &quot;reset&quot; to restore defaults.
               </div>
             )}
@@ -462,22 +468,22 @@ export function TerminalWorkspace({
                   className="flex flex-col gap-1"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-indigo-600 dark:text-indigo-400 select-none font-semibold">
+                    <span className="text-indigo-400 select-none font-semibold">
                       $
                     </span>
-                    <span className="text-zinc-900 dark:text-zinc-100 break-all font-medium">
+                    <span className="text-zinc-100 break-all font-medium">
                       {displayCmd}
                     </span>
                   </div>
                   {entry.output.prefixed ? (
-                    <ul className="pl-4 flex flex-col gap-1 text-zinc-600 dark:text-zinc-400">
+                    <ul className="pl-4 flex flex-col gap-1 text-zinc-400">
                       {entry.output.lines.map((line) => {
                         const text = isBootEntry ? sliceText(line) : line;
                         if (isBootEntry && text.length === 0) return null;
                         return (
                           <li key={line} className="flex items-start gap-2">
                             <span
-                              className="text-indigo-500 dark:text-indigo-400/80 select-none"
+                              className="text-indigo-400/80 select-none"
                               aria-hidden="true"
                             >
                               &gt;
@@ -491,12 +497,12 @@ export function TerminalWorkspace({
                     <div
                       className={`pl-4 flex flex-col gap-0.5 ${
                         entry.output.tone === 'secondary'
-                          ? 'text-indigo-600 dark:text-indigo-300'
+                          ? 'text-indigo-300'
                           : entry.output.tone === 'accent'
-                            ? 'text-sky-700 dark:text-sky-300'
+                            ? 'text-sky-300'
                             : entry.output.tone === 'error'
-                              ? 'text-rose-600 dark:text-rose-400'
-                              : 'text-zinc-600 dark:text-zinc-400'
+                              ? 'text-rose-400'
+                              : 'text-zinc-400'
                       }`}
                     >
                       {entry.output.lines.map((line) => {
@@ -519,9 +525,9 @@ export function TerminalWorkspace({
             {/* Interactive Prompt with Blinking Cursor */}
             <form
               onSubmit={handleSubmit}
-              className="flex items-center gap-2 pt-2 border-t border-zinc-200 dark:border-white/10"
+              className="flex items-center gap-2 pt-2 border-t border-white/10"
             >
-              <span className="text-indigo-600 dark:text-indigo-400 select-none font-semibold">
+              <span className="text-indigo-400 select-none font-semibold">
                 $
               </span>
               <div className="relative flex-1 flex items-center min-w-0">
@@ -536,11 +542,11 @@ export function TerminalWorkspace({
                   onKeyDown={handleKeyDown}
                   placeholder="type 'help' or use ↑ / ↓..."
                   aria-label="Interactive portfolio terminal input"
-                  className="w-full bg-transparent text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none font-mono text-[13px] sm:text-mono-md pr-4"
+                  className="w-full bg-transparent text-zinc-100 placeholder:text-zinc-500 focus:outline-none font-mono text-[13px] pr-4"
                 />
                 {input.length === 0 && (
                   <span
-                    className="pointer-events-none inline-block w-2.5 h-5 bg-indigo-600 dark:bg-sky-400 cursor-blink shrink-0"
+                    className="pointer-events-none inline-block w-2 h-4 bg-sky-400 cursor-blink shrink-0"
                     aria-hidden="true"
                   />
                 )}
@@ -548,8 +554,8 @@ export function TerminalWorkspace({
             </form>
 
             {/* Quick Command Bar */}
-            <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-zinc-200/80 dark:border-white/[0.06]">
-              <span className="text-label-sm text-zinc-500 dark:text-zinc-400 mr-1">commands:</span>
+            <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-white/[0.06]">
+              <span className="text-[11px] text-zinc-400 mr-1">commands:</span>
               {QUICK_COMMANDS.map((cmd) => (
                 <button
                   key={cmd}
@@ -558,7 +564,7 @@ export function TerminalWorkspace({
                     e.stopPropagation();
                     executeCommand(cmd);
                   }}
-                  className="px-2 py-0.5 rounded bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 text-[11px] sm:text-label-sm text-zinc-700 dark:text-zinc-300 hover:text-indigo-600 hover:border-indigo-400 dark:hover:text-sky-300 dark:hover:border-sky-400/50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="px-2 py-0.5 rounded bg-white/[0.04] border border-white/10 text-[11px] text-zinc-300 hover:text-sky-300 hover:border-sky-400/50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   {cmd}
                 </button>
@@ -572,30 +578,29 @@ export function TerminalWorkspace({
 
   return (
     <>
-      {/* Fixed-Height Inline Hero Slot (Hero Column Ratio Stays Identical on Minimize/Maximize!) */}
-      <div className="lg:col-span-5 relative terminal-ambient p-1 rounded-xl min-w-0">
-        <div className="hidden sm:flex items-center justify-between px-1 pb-2">
-          <span className="font-mono text-label-sm text-zinc-500 dark:text-zinc-400">
+      <div className="relative terminal-ambient p-1 rounded-2xl min-w-0">
+        <div className="hidden sm:flex items-center justify-between px-1 pb-1.5">
+          <span className="font-mono text-[11px] text-zinc-400">
             SHELL // ZSH
           </span>
-          <span className="font-mono text-label-sm text-zinc-500 dark:text-zinc-400">
+          <span className="font-mono text-[11px] text-zinc-400">
             ↑↓ HISTORY • INTERACTIVE CLI
           </span>
         </div>
 
-        <div className="h-[400px] sm:h-[420px] w-full">
+        <div className="h-[340px] sm:h-[375px] w-full">
           {maximized ? (
-            <div className="w-full h-full rounded-xl glass-card hud-frame border border-indigo-500/35 dark:border-sky-400/35 flex flex-col items-center justify-center p-6 text-center gap-3">
-              <span className="font-mono text-label-sm text-indigo-600 dark:text-sky-300 uppercase tracking-wider">
+            <div className="w-full h-full rounded-2xl glass-card flex flex-col items-center justify-center p-6 text-center gap-3">
+              <span className="font-mono text-label-sm text-sky-300 uppercase tracking-wider">
                 Fullscreen Active
               </span>
-              <p className="font-body text-body-md text-zinc-600 dark:text-zinc-400">
+              <p className="font-body text-body-md text-zinc-400">
                 Terminal is expanded in fullscreen workspace.
               </p>
               <button
                 type="button"
                 onClick={() => setMaximized(false)}
-                className="px-4 py-1.5 rounded-md bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/15 hover:border-indigo-500 dark:hover:border-sky-400/60 text-zinc-900 dark:text-white font-mono text-label-sm transition-colors cursor-pointer"
+                className="px-4 py-1.5 rounded-md bg-white/[0.06] border border-white/15 hover:border-sky-400/60 text-white font-mono text-label-sm transition-colors cursor-pointer"
               >
                 Minimize Back Here
               </button>
@@ -617,7 +622,7 @@ export function TerminalWorkspace({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 bg-zinc-950/35 dark:bg-black/75 backdrop-blur-md overscroll-contain p-4 sm:p-8 flex items-center justify-center"
+            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md overscroll-contain p-4 sm:p-8 flex items-center justify-center"
             onClick={() => setMaximized(false)}
           >
             <motion.div

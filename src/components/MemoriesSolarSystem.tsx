@@ -347,7 +347,9 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [flyToStep, onExit]);
 
-  // Mouse wheel navigation: 1 scroll gesture = 1 planet step
+  const mountTimeRef = useRef<number>(performance.now());
+
+  // Mouse wheel navigation: 1 scroll gesture = 1 planet step; scrolling up from Overview returns smoothly inside Observatory Window!
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     const now = performance.now();
     if (now - wheelCooldownRef.current < 420) return;
@@ -356,6 +358,14 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
     if (e.deltaY > 0) {
       flyToStep(targetIndexRef.current + 1);
     } else {
+      if (
+        targetIndexRef.current <= -1 &&
+        !flightAnimRef.current?.active &&
+        now - mountTimeRef.current > 650
+      ) {
+        onExit();
+        return;
+      }
       flyToStep(targetIndexRef.current - 1);
     }
   };
@@ -482,9 +492,9 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
           className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-[#0B0C10]/82 backdrop-blur-md border border-white/15 hover:border-sky-400 text-zinc-100 hover:text-sky-300 font-mono text-label-sm uppercase tracking-wider transition-colors cursor-pointer"
         >
           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-            home
+            west
           </span>
-          <span>Go Home</span>
+          <span>Return Inside Window</span>
         </button>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 px-3.5 py-1.5 rounded-full bg-[#0B0C10]/82 backdrop-blur-md border border-white/10 font-mono text-[11px] text-zinc-200 tabular-nums">

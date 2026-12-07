@@ -2,141 +2,95 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ENGINEER_PROFILE } from '../data/portfolioData';
 
-interface NavbarProps {
-  activeSection: string;
-  onNavigateSection: (sectionId: string) => void;
-  onOpenResume: () => void;
-  theme: 'dark' | 'light';
-  onToggleTheme: () => void;
+export interface SpatialNavItem {
+  id: number;
+  label: string;
+  angle: string;
 }
 
-const NAV_ITEMS = [
-  { id: 'home', label: 'Home' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'about', label: 'Experience' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'journey', label: 'Education' },
-  { id: 'overview', label: 'Overview' },
-  { id: 'contact', label: 'Contact' },
+export const SPATIAL_WAYPOINTS: SpatialNavItem[] = [
+  { id: 0, label: '01 · Identity', angle: '000°' },
+  { id: 1, label: '02 · Projects', angle: '090°' },
+  { id: 2, label: '03 · Stats & Skills', angle: '180°' },
+  { id: 3, label: '04 · Window & Connect', angle: '270°' },
+  { id: 4, label: '05 · Solar Space', angle: 'OUT' },
 ];
 
-export function Navbar({
-  activeSection,
-  onNavigateSection,
-  onOpenResume,
-  theme,
-  onToggleTheme,
-}: NavbarProps) {
+interface NavbarProps {
+  activeWall: number;
+  onSelectWaypoint: (wallIdx: number) => void;
+  onOpenResume: () => void;
+}
+
+export function Navbar({ activeWall, onSelectWaypoint, onOpenResume }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleNavClick = (sectionId: string) => {
+  const handleNavClick = (wallIdx: number) => {
     setMobileMenuOpen(false);
-    onNavigateSection(sectionId);
+    onSelectWaypoint(wallIdx);
   };
 
-  const isDark = theme === 'dark';
-
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 w-full bg-white/85 dark:bg-[#09090B]/85 backdrop-blur-xl border-b border-zinc-200 dark:border-white/[0.08] shadow-[0_1px_12px_rgba(9,9,11,0.05)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.5)] transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
-        <a
-          href="#home"
-          onClick={(e) => {
-            e.preventDefault();
-            handleNavClick('home');
-          }}
-          className="inline-flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-sm whitespace-nowrap shrink-0"
+    <header className="fixed top-0 left-0 right-0 z-40 w-full bg-[#05060B]/78 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_6px_30px_rgba(0,0,0,0.6)]">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 h-14 flex items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={() => handleNavClick(0)}
+          className="inline-flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-400/35 font-mono text-label-sm text-indigo-600 dark:text-sky-300 transition-all duration-200 group-hover:border-indigo-400 dark:group-hover:border-sky-400">
+          <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-indigo-500/15 border border-indigo-400/35 font-mono text-[11px] font-semibold text-sky-300 group-hover:border-sky-400 transition-colors">
             {ENGINEER_PROFILE.monogram}
           </span>
-          <span className="font-mono text-label-lg tracking-wider text-zinc-900 dark:text-zinc-100 uppercase">
+          <span className="font-mono text-[12px] tracking-wider text-zinc-100 uppercase">
             {ENGINEER_PROFILE.name}
           </span>
-        </a>
+        </button>
 
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1">
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeSection === item.id;
+        {/* Desktop 3D Chamber Waypoints */}
+        <nav aria-label="Primary 3D observatory navigation" className="hidden lg:flex items-center gap-1">
+          {SPATIAL_WAYPOINTS.map((item) => {
+            const isActive = activeWall === item.id;
             return (
-              <a
+              <button
                 key={item.id}
-                href={`#${item.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavClick(item.id);
-                }}
-                className={`relative font-label text-label-lg whitespace-nowrap shrink-0 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-md px-3 py-1.5 ${
-                  isActive
-                    ? 'text-zinc-950 dark:text-white'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
+                type="button"
+                onClick={() => handleNavClick(item.id)}
+                className={`relative font-mono text-[11px] uppercase tracking-wider whitespace-nowrap shrink-0 transition-colors duration-150 rounded-md px-3 py-1.5 cursor-pointer ${
+                  isActive ? 'text-white' : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="navbar-active-pill"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-md bg-indigo-50/95 dark:bg-white/[0.08] border border-indigo-200 dark:border-indigo-400/40"
+                    className="absolute inset-0 rounded-md bg-indigo-500/18 border border-sky-400/40"
                   />
                 )}
                 <span className="relative z-10">{item.label}</span>
-              </a>
+              </button>
             );
           })}
 
-          <div className="w-px h-5 bg-zinc-200 dark:bg-white/10 mx-2" aria-hidden="true" />
-
-          {/* Sunlight Day / Galaxy Night Switcher */}
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            title={isDark ? 'Switch to Sunlight Day theme' : 'Switch to Galaxy Night theme'}
-            aria-label={isDark ? 'Switch to Sunlight Day theme' : 'Switch to Galaxy Night theme'}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-100/80 dark:bg-white/[0.05] border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-200 hover:border-indigo-300 dark:hover:border-sky-400/50 font-mono text-[11px] uppercase tracking-wider whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-          >
-            <span
-              className={`material-symbols-outlined text-[16px] ${
-                isDark ? 'text-amber-300' : 'text-indigo-600'
-              }`}
-              aria-hidden="true"
-            >
-              {isDark ? 'light_mode' : 'dark_mode'}
-            </span>
-            <span>{isDark ? 'Day' : 'Galaxy'}</span>
-          </button>
+          <div className="w-px h-4 bg-white/10 mx-2" aria-hidden="true" />
 
           <button
             type="button"
             onClick={onOpenResume}
-            className="ml-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-md bg-zinc-950 hover:bg-zinc-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 border border-zinc-900 dark:border-indigo-400/35 text-white font-label text-label-lg whitespace-nowrap shrink-0 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 border border-indigo-400/35 text-white font-label text-[13px] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
               description
             </span>
             <span>Resume</span>
           </button>
         </nav>
 
-        <div className="flex lg:hidden items-center gap-gutter-sm shrink-0">
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={isDark ? 'Switch to Sunlight Day theme' : 'Switch to Galaxy Night theme'}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-zinc-100 dark:bg-white/[0.05] border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-amber-300 transition-colors cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              {isDark ? 'light_mode' : 'dark_mode'}
-            </span>
-          </button>
-
+        <div className="flex lg:hidden items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenResume}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-950 dark:bg-indigo-600 text-white font-label text-label-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-md bg-indigo-600 text-white font-label text-[13px] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-              description
-            </span>
             <span>Resume</span>
           </button>
 
@@ -145,9 +99,9 @@ export function Navbar({
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex items-center justify-center w-10 h-10 rounded-md bg-zinc-100 dark:bg-white/[0.05] border border-zinc-200 dark:border-white/10 text-zinc-800 dark:text-zinc-200 hover:border-indigo-400 transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-white/[0.05] border border-white/10 text-zinc-200 hover:border-sky-400 transition-colors cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+            <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
               {mobileMenuOpen ? 'close' : 'menu'}
             </span>
           </button>
@@ -161,32 +115,25 @@ export function Navbar({
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:hidden overflow-hidden border-t border-zinc-200 dark:border-white/10 bg-white/95 dark:bg-[#09090B]/95 backdrop-blur-xl px-gutter-md py-3"
+            className="lg:hidden overflow-hidden border-t border-white/10 bg-[#070910]/95 backdrop-blur-xl px-4 py-3"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeSection === item.id;
+              {SPATIAL_WAYPOINTS.map((item) => {
+                const isActive = activeWall === item.id;
                 return (
-                  <a
+                  <button
                     key={item.id}
-                    href={`#${item.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleNavClick(item.id);
-                    }}
-                    className={`font-label text-label-lg py-2.5 px-3 rounded-md transition-colors flex items-center justify-between ${
+                    type="button"
+                    onClick={() => handleNavClick(item.id)}
+                    className={`font-mono text-[12px] uppercase tracking-wider py-2 px-3 rounded-md transition-colors flex items-center justify-between cursor-pointer ${
                       isActive
-                        ? 'text-indigo-700 dark:text-sky-300 bg-indigo-50 dark:bg-white/[0.07] border border-indigo-200 dark:border-indigo-400/35'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
+                        ? 'text-sky-300 bg-white/[0.07] border border-sky-400/35'
+                        : 'text-zinc-400 hover:text-white'
                     }`}
                   >
                     <span>{item.label}</span>
-                    {isActive && (
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-indigo-600 dark:text-sky-400">
-                        ACTIVE
-                      </span>
-                    )}
-                  </a>
+                    <span className="text-[10px] text-zinc-500">{item.angle}</span>
+                  </button>
                 );
               })}
             </nav>
