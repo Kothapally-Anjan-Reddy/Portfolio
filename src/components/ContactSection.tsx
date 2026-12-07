@@ -65,10 +65,16 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
   return (
     <section
       id="contact"
-      className="w-full border-t border-zinc-200 dark:border-white/[0.07] bg-zinc-50/70 dark:bg-white/[0.012]"
+      className="w-full section-divider-glow border-t border-zinc-200 dark:border-white/[0.07] bg-zinc-50/70 dark:bg-white/[0.012]"
     >
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-16 lg:py-20 flex flex-col gap-gutter-xl">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md"
+        >
           <div className="flex flex-col gap-gutter-xs">
             <span className="font-mono text-label-sm text-indigo-600 dark:text-sky-400 uppercase tracking-wider">
               Contact
@@ -91,10 +97,16 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
               arrow_forward
             </span>
           </button>
-        </div>
+        </motion.div>
 
         {/* Direct Email & Resume Action Strip */}
-        <div className="min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 blue-card-hover">
+        <motion.div
+          initial={{ opacity: 0, y: 28, scale: 0.985 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.58, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+          className="relative overflow-hidden min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 blue-card-hover card-shine"
+        >
           <div className="flex flex-col gap-1.5">
             <span className="font-mono text-label-sm text-indigo-600 dark:text-sky-400 uppercase tracking-wider">
               Direct Email · {ENGINEER_PROFILE.location}
@@ -138,19 +150,23 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
               <span>Download Resume</span>
             </a>
           </div>
-        </div>
+        </motion.div>
 
         {/* Direct New-Tab Connect Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-          {socialProfiles.map((profile) => (
+          {socialProfiles.map((profile, idx) => (
             <motion.a
               key={profile.name}
               href={profile.url}
               target="_blank"
               rel="noopener noreferrer"
+              initial={{ opacity: 0, y: 28, scale: 0.985 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.52, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{ y: -3 }}
               whileTap={{ scale: 0.985 }}
-              className="group min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-4 blue-card-hover"
+              className="group relative overflow-hidden min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-4 blue-card-hover card-shine"
             >
               <div className="flex items-start justify-between gap-3">
                 <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-indigo-50 dark:bg-white/[0.05] border border-indigo-200 dark:border-white/10 text-indigo-600 dark:text-sky-300 group-hover:border-indigo-400 shrink-0 transition-colors">

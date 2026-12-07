@@ -18,14 +18,14 @@ interface Particle {
   spriteIdx: number;
 }
 
-const SECTION_AURA_POSITION: Record<string, string> = {
-  home: '68% 18%',
-  projects: '24% 36%',
-  about: '76% 46%',
-  skills: '28% 58%',
-  journey: '72% 68%',
-  overview: '50% 50%',
-  contact: '50% 78%',
+const SECTION_AURA_TRANSFORMS: Record<string, { x: string; y: string }> = {
+  home: { x: '18vw', y: '-22vh' },
+  projects: { x: '-24vw', y: '-8vh' },
+  about: { x: '22vw', y: '2vh' },
+  skills: { x: '-20vw', y: '10vh' },
+  journey: { x: '20vw', y: '18vh' },
+  overview: { x: '0vw', y: '4vh' },
+  contact: { x: '0vw', y: '26vh' },
 };
 
 // Realistic spectral blackbody tints for dark Galaxy stars
@@ -121,18 +121,44 @@ export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseB
     let particles = createParticles();
 
     const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
+      const nextWidth = window.innerWidth;
+      const nextHeight = window.innerHeight;
+      const prevWidth = Math.max(width, 1);
+      const prevHeight = Math.max(height, 1);
+      const crossedBreakpoint = (prevWidth < 768) !== (nextWidth < 768);
+
+      // Ignore tiny mobile browser address-bar height deltas during scroll to avoid starfield flicker
+      if (Math.abs(nextWidth - width) < 2 && Math.abs(nextHeight - height) < 110) {
+        return;
+      }
+
+      width = nextWidth;
+      height = nextHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      particles = createParticles();
+
+      if (crossedBreakpoint) {
+        particles = createParticles();
+      } else {
+        const sx = width / prevWidth;
+        const sy = height / prevHeight;
+        for (let i = 0; i < particles.length; i++) {
+          particles[i].x *= sx;
+          particles[i].y *= sy;
+        }
+      }
     };
 
-    resize();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     let lastScrollY = window.scrollY;
     let scrollVelocity = 0;
@@ -387,33 +413,53 @@ export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseB
     };
   }, []);
 
-  const auraOrigin = SECTION_AURA_POSITION[activeSection] ?? '65% 25%';
+  const auraOffset = SECTION_AURA_TRANSFORMS[activeSection] ?? { x: '12vw', y: '-12vh' };
   const isDark = theme === 'dark';
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
       {isDark ? (
-        <div
-          className="absolute inset-0 transition-all duration-1000 ease-out"
-          style={{
-            background: `
-              radial-gradient(720px circle at ${auraOrigin}, rgba(99, 102, 241, 0.08), rgba(56, 189, 248, 0.03) 42%, transparent 74%),
-              radial-gradient(840px circle at 18% 82%, rgba(139, 92, 246, 0.045), transparent 65%),
-              #09090B
-            `,
-          }}
-        />
+        <div className="absolute inset-0 bg-[#09090B] transition-colors duration-500">
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(840px circle at 18% 82%, rgba(139, 92, 246, 0.045), transparent 65%)',
+            }}
+          />
+          <div
+            className="absolute left-1/2 top-1/2 -ml-[420px] -mt-[420px] w-[840px] h-[840px] rounded-full transition-transform duration-[1100ms] ease-out will-change-transform"
+            style={{
+              transform: `translate3d(${auraOffset.x}, ${auraOffset.y}, 0)`,
+              background:
+                'radial-gradient(circle, rgba(99, 102, 241, 0.095) 0%, rgba(56, 189, 248, 0.035) 42%, transparent 72%)',
+            }}
+          />
+        </div>
       ) : (
         <div
-          className="absolute inset-0 transition-all duration-1000 ease-out"
+          className="absolute inset-0 transition-colors duration-500"
           style={{
-            background: `
-              radial-gradient(460px circle at 88% 12%, rgba(253, 224, 71, 0.24) 0%, rgba(251, 191, 36, 0.08) 40%, transparent 78%),
-              radial-gradient(660px circle at ${auraOrigin}, rgba(79, 70, 229, 0.045), rgba(14, 165, 233, 0.025) 48%, transparent 78%),
-              linear-gradient(180deg, #FAFAFC 0%, #F4F5F8 58%, #FAFAFB 100%)
-            `,
+            background:
+              'linear-gradient(180deg, #FAFAFC 0%, #F4F5F8 58%, #FAFAFB 100%)',
           }}
-        />
+        >
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(460px circle at 88% 12%, rgba(253, 224, 71, 0.24) 0%, rgba(251, 191, 36, 0.08) 40%, transparent 78%)',
+            }}
+          />
+          <div
+            className="absolute left-1/2 top-1/2 -ml-[380px] -mt-[380px] w-[760px] h-[760px] rounded-full transition-transform duration-[1100ms] ease-out will-change-transform"
+            style={{
+              transform: `translate3d(${auraOffset.x}, ${auraOffset.y}, 0)`,
+              background:
+                'radial-gradient(circle, rgba(79, 70, 229, 0.055) 0%, rgba(14, 165, 233, 0.03) 48%, transparent 74%)',
+            }}
+          />
+        </div>
       )}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
     </div>

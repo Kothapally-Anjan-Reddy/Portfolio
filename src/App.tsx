@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -14,14 +14,31 @@ import { JourneySection } from './components/JourneySection';
 import { MemoriesEntrySection } from './components/MemoriesEntrySection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
-import { ProjectModal } from './components/ProjectModal';
-import { CredentialModal } from './components/CredentialModal';
-import { ResumeModal } from './components/ResumeModal';
 import { UniverseBackdrop } from './components/UniverseBackdrop';
 import { SectionReveal } from './components/SectionReveal';
-import { RocketSmokeTransition } from './components/RocketSmokeTransition';
-import { MemoriesSolarSystem } from './components/MemoriesSolarSystem';
+import {
+  RocketSmokeTransition,
+  preloadTransitionAssets,
+} from './components/RocketSmokeTransition';
 import type { CredentialCardItem, ProjectItem } from './data/portfolioData';
+
+const loadMemoriesSolarSystem = () => import('./components/MemoriesSolarSystem');
+const loadProjectModal = () => import('./components/ProjectModal');
+const loadCredentialModal = () => import('./components/CredentialModal');
+const loadResumeModal = () => import('./components/ResumeModal');
+
+const MemoriesSolarSystem = lazy(() =>
+  loadMemoriesSolarSystem().then((m) => ({ default: m.MemoriesSolarSystem }))
+);
+const ProjectModal = lazy(() =>
+  loadProjectModal().then((m) => ({ default: m.ProjectModal }))
+);
+const CredentialModal = lazy(() =>
+  loadCredentialModal().then((m) => ({ default: m.CredentialModal }))
+);
+const ResumeModal = lazy(() =>
+  loadResumeModal().then((m) => ({ default: m.ResumeModal }))
+);
 
 const SECTION_IDS = ['home', 'projects', 'about', 'skills', 'journey', 'overview', 'contact'];
 const THEME_STORAGE_KEY = 'anjan-portfolio-theme';
@@ -48,6 +65,11 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [selectedCredential, setSelectedCredential] = useState<CredentialCardItem | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
+  const [modalsMounted, setModalsMounted] = useState({
+    project: false,
+    credential: false,
+    resume: false,
+  });
 
   const scrollLockRef = useRef<{ targetId: string; until: number } | null>(null);
   const savedScrollYRef = useRef<number>(0);
@@ -117,6 +139,31 @@ export default function App() {
     if (window.location.hash === '' || isExplorerHash(window.location.hash)) {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
+  }, []);
+
+  // Pre-warm lazy chunks during browser idle time so interactions open instantaneously
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const prefetchChunks = () => {
+      void loadMemoriesSolarSystem();
+      void loadProjectModal();
+      void loadCredentialModal();
+      void loadResumeModal();
+      preloadTransitionAssets();
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(prefetchChunks, { timeout: 1500 });
+      return () => {
+        win.cancelIdleCallback?.(idleId);
+      };
+    }
+
+    const timeoutId = window.setTimeout(prefetchChunks, 900);
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
   useEffect(() => {
@@ -192,8 +239,24 @@ export default function App() {
     }
   }, []);
 
+  const handleSelectProject = useCallback((project: ProjectItem) => {
+    setModalsMounted((prev) => (prev.project ? prev : { ...prev, project: true }));
+    setSelectedProject(project);
+  }, []);
+
+  const handleSelectCredential = useCallback((item: CredentialCardItem) => {
+    setModalsMounted((prev) => (prev.credential ? prev : { ...prev, credential: true }));
+    setSelectedCredential(item);
+  }, []);
+
+  const handleOpenResume = useCallback(() => {
+    setModalsMounted((prev) => (prev.resume ? prev : { ...prev, resume: true }));
+    setResumeOpen(true);
+  }, []);
+
   const handleEnterMemories = useCallback(() => {
     if (smokePhase !== 'idle' || viewMode === 'memories') return;
+    void loadMemoriesSolarSystem();
     clearTransitionTimers();
     savedScrollYRef.current = window.scrollY;
     setSmokePhase('entering');
@@ -261,30 +324,41 @@ export default function App() {
         <RocketSmokeTransition phase={smokePhase} theme={theme} />
 
         {viewMode === 'memories' ? (
-          <MemoriesSolarSystem onExit={handleExitMemories} />
+          <Suspense
+            fallback={
+              <div className="fixed inset-0 z-20 flex flex-col items-center justify-center bg-[#060813] text-zinc-200 gap-4">
+                <div className="w-10 h-10 rounded-full border-2 border-indigo-500/30 border-t-sky-400 animate-spin" />
+                <span className="font-mono text-xs uppercase tracking-widest text-sky-300/90">
+                  Initializing Space Overview...
+                </span>
+              </div>
+            }
+          >
+            <MemoriesSolarSystem onExit={handleExitMemories} />
+          </Suspense>
         ) : (
           <>
             <Navbar
               activeSection={activeSection}
               onNavigateSection={handleNavigateSection}
-              onOpenResume={() => setResumeOpen(true)}
+              onOpenResume={handleOpenResume}
               theme={theme}
               onToggleTheme={toggleTheme}
             />
 
             <main className="relative z-10 flex-1 flex flex-col pt-16">
               <HeroSection
-                onOpenResume={() => setResumeOpen(true)}
+                onOpenResume={handleOpenResume}
                 onNavigateSection={handleNavigateSection}
                 onEnterMemories={handleEnterMemories}
               />
 
               <SectionReveal>
-                <ProjectsSection onSelectProject={(project) => setSelectedProject(project)} />
+                <ProjectsSection onSelectProject={handleSelectProject} />
               </SectionReveal>
 
               <SectionReveal>
-                <AboutSection onSelectCredential={(item) => setSelectedCredential(item)} />
+                <AboutSection onSelectCredential={handleSelectCredential} />
               </SectionReveal>
 
               <SectionReveal>
@@ -292,7 +366,7 @@ export default function App() {
               </SectionReveal>
 
               <SectionReveal>
-                <JourneySection onSelectCredential={(item) => setSelectedCredential(item)} />
+                <JourneySection onSelectCredential={handleSelectCredential} />
               </SectionReveal>
 
               <SectionReveal>
@@ -300,25 +374,40 @@ export default function App() {
               </SectionReveal>
 
               <SectionReveal>
-                <ContactSection onOpenResume={() => setResumeOpen(true)} />
+                <ContactSection onOpenResume={handleOpenResume} />
               </SectionReveal>
             </main>
 
-            <Footer onOpenResume={() => setResumeOpen(true)} />
+            <Footer
+              onOpenResume={handleOpenResume}
+              onNavigateSection={handleNavigateSection}
+            />
           </>
         )}
 
-        <ProjectModal
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-        />
+        {modalsMounted.project && (
+          <Suspense fallback={null}>
+            <ProjectModal
+              project={selectedProject}
+              onClose={() => setSelectedProject(null)}
+            />
+          </Suspense>
+        )}
 
-        <CredentialModal
-          item={selectedCredential}
-          onClose={() => setSelectedCredential(null)}
-        />
+        {modalsMounted.credential && (
+          <Suspense fallback={null}>
+            <CredentialModal
+              item={selectedCredential}
+              onClose={() => setSelectedCredential(null)}
+            />
+          </Suspense>
+        )}
 
-        <ResumeModal isOpen={resumeOpen} onClose={() => setResumeOpen(false)} />
+        {modalsMounted.resume && (
+          <Suspense fallback={null}>
+            <ResumeModal isOpen={resumeOpen} onClose={() => setResumeOpen(false)} />
+          </Suspense>
+        )}
       </div>
     </MotionConfig>
   );

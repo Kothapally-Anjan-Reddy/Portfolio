@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import { ENGINEER_PROFILE } from '../data/portfolioData';
 
 interface NavbarProps {
@@ -28,6 +28,12 @@ export function Navbar({
   onToggleTheme,
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   const handleNavClick = (sectionId: string) => {
     setMobileMenuOpen(false);
@@ -38,6 +44,12 @@ export function Navbar({
 
   return (
     <header className="fixed top-0 left-0 right-0 z-40 w-full max-w-full bg-white/85 dark:bg-[#09090B]/85 backdrop-blur-xl border-b border-zinc-200 dark:border-white/[0.08] shadow-[0_1px_12px_rgba(9,9,11,0.05)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.5)] transition-colors duration-300">
+      {/* Continuous Hairline Reading Scroll Progress Indicator */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
+        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-indigo-600 via-sky-500 to-indigo-400 dark:from-indigo-400 dark:via-sky-400 dark:to-indigo-300 z-50"
+      />
       <div className="max-w-7xl mx-auto px-3 sm:px-gutter-md md:px-gutter-xl h-16 flex items-center justify-between gap-2 sm:gap-gutter-md min-w-0">
         <a
           href="#home"

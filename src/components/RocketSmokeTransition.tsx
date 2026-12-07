@@ -1,6 +1,13 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import launchRocketImg from '../assets/launch-rocket.png';
 
+export function preloadTransitionAssets(): void {
+  if (typeof window === 'undefined') return;
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = launchRocketImg;
+}
+
 interface RocketSmokeTransitionProps {
   phase: 'idle' | 'entering' | 'exiting';
   theme?: 'dark' | 'light';
@@ -111,6 +118,7 @@ export function RocketSmokeTransition({ phase, theme = 'dark' }: RocketSmokeTran
                   <img
                     src={launchRocketImg}
                     alt=""
+                    decoding="async"
                     draggable={false}
                     className="relative z-10 h-[75vh] w-auto max-w-none drop-shadow-[0_18px_36px_rgba(15,23,42,0.45)]"
                   />

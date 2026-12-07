@@ -2,9 +2,10 @@ import { ENGINEER_PROFILE } from '../data/portfolioData';
 
 interface FooterProps {
   onOpenResume: () => void;
+  onNavigateSection: (sectionId: string) => void;
 }
 
-export function Footer({ onOpenResume }: FooterProps) {
+export function Footer({ onOpenResume, onNavigateSection }: FooterProps) {
   return (
     <footer className="w-full border-t border-zinc-200 dark:border-white/[0.08] bg-white/85 dark:bg-[#09090B]/85 backdrop-blur-xs relative z-10">
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
@@ -18,13 +19,34 @@ export function Footer({ onOpenResume }: FooterProps) {
         </div>
 
         <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-gutter-lg font-mono text-label-sm text-zinc-600 dark:text-zinc-400">
-          <a href="#home" className="hover:text-indigo-600 dark:hover:text-sky-300 transition-colors">
+          <a
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigateSection('home');
+            }}
+            className="hover:text-indigo-600 dark:hover:text-sky-300 transition-colors"
+          >
             Back to Top
           </a>
-          <a href="#projects" className="hover:text-indigo-600 dark:hover:text-sky-300 transition-colors">
+          <a
+            href="#projects"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigateSection('projects');
+            }}
+            className="hover:text-indigo-600 dark:hover:text-sky-300 transition-colors"
+          >
             Projects
           </a>
-          <a href="#overview" className="hover:text-indigo-600 dark:hover:text-sky-300 transition-colors">
+          <a
+            href="#overview"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigateSection('overview');
+            }}
+            className="hover:text-indigo-600 dark:hover:text-sky-300 transition-colors"
+          >
             Overview
           </a>
           <button

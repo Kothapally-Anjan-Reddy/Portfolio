@@ -59,15 +59,13 @@ export function HeroSection({
 
       {/* Two-Column Architectural Hero Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-12 items-center">
-        {/* LEFT COLUMN */}
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-7 min-w-0 flex flex-col items-start gap-gutter-lg"
-        >
-          <span
+        {/* LEFT COLUMN: Progressive Staggered Reveal From Below */}
+        <div className="lg:col-span-7 min-w-0 flex flex-col items-start gap-gutter-lg">
+          <motion.span
             role="status"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, delay: 0.03, ease: [0.22, 1, 0.36, 1] }}
             className="inline-flex items-center gap-gutter-sm px-3 py-1.5 rounded-md glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] text-zinc-800 dark:text-zinc-200 font-mono text-[10.5px] sm:text-label-sm tracking-wider uppercase max-w-full"
           >
             <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
@@ -75,9 +73,14 @@ export function HeroSection({
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
             </span>
             <span className="truncate">{ENGINEER_PROFILE.availability} · CGPA 8.99</span>
-          </span>
+          </motion.span>
 
-          <h1 className="font-display text-display-lg-mobile md:text-display-lg text-zinc-950 dark:text-white text-balance">
+          <motion.h1
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.48, delay: 0.09, ease: [0.22, 1, 0.36, 1] }}
+            className="font-display text-display-lg-mobile md:text-display-lg text-zinc-950 dark:text-white text-balance"
+          >
             Building{' '}
             <span className="text-indigo-600 dark:text-sky-300">
               intelligent systems.
@@ -88,14 +91,24 @@ export function HeroSection({
               real-world
             </span>{' '}
             solutions.
-          </h1>
+          </motion.h1>
 
-          <p className="font-body text-body-lg text-zinc-600 dark:text-zinc-400 max-w-prose text-pretty">
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.48, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="font-body text-body-lg text-zinc-600 dark:text-zinc-400 max-w-prose text-pretty"
+          >
             {ENGINEER_PROFILE.bioLead}
-          </p>
+          </motion.p>
 
           {/* Compact Architectural Metric Strip (Vercel / Linear Crisp Metric Strip) */}
-          <div className="w-full max-w-xl grid grid-cols-3 divide-x divide-zinc-200 dark:divide-white/[0.08] rounded-lg glass-card border border-zinc-200 dark:border-white/[0.08] py-2 sm:py-2.5 px-1 sm:px-2">
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.48, delay: 0.21, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-xl grid grid-cols-3 divide-x divide-zinc-200 dark:divide-white/[0.08] rounded-lg glass-card card-shine border border-zinc-200 dark:border-white/[0.08] py-2 sm:py-2.5 px-1 sm:px-2"
+          >
             <div className="px-2 sm:px-3 flex flex-col min-w-0">
               <span className="font-mono text-[13px] sm:text-title-md text-zinc-950 dark:text-sky-300 tabular-nums truncate">
                 8.99 / 10
@@ -120,13 +133,18 @@ export function HeroSection({
                 IIIT-D Ideathon
               </span>
             </div>
-          </div>
+          </motion.div>
 
           {/* Refined High-Contrast Action Controls */}
-          <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.46, delay: 0.27, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs"
+          >
             <motion.button
               type="button"
-              whileHover={{ scale: 1.02 }}
+              whileHover={{ scale: 1.02, y: -1 }}
               whileTap={{ scale: 0.98 }}
               onClick={handleRocketLaunch}
               className="group inline-flex items-center justify-center gap-2.5 px-gutter-lg py-3 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 border border-zinc-900 dark:border-indigo-400/35 text-white font-label text-label-lg whitespace-nowrap shrink-0 shadow-[0_8px_24px_-8px_rgba(9,9,11,0.28)] dark:shadow-[0_8px_28px_-6px_rgba(99,102,241,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
@@ -139,7 +157,7 @@ export function HeroSection({
 
             <motion.button
               type="button"
-              whileHover={{ scale: 1.02 }}
+              whileHover={{ scale: 1.02, y: -1 }}
               whileTap={{ scale: 0.98 }}
               onClick={onOpenResume}
               className="inline-flex items-center justify-center gap-2.5 px-gutter-lg py-3 rounded-lg glass-card hud-frame border border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-zinc-100 font-label text-label-lg whitespace-nowrap shrink-0 transition-colors hover:border-indigo-400 dark:hover:border-sky-400/60 hover:text-indigo-600 dark:hover:text-sky-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
@@ -149,14 +167,21 @@ export function HeroSection({
               </span>
               <span>View Resume</span>
             </motion.button>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
 
         {/* RIGHT COLUMN: Fixed-Ratio Interactive Terminal Workspace */}
-        <TerminalWorkspace
-          onOpenResume={onOpenResume}
-          onEnterMemories={onEnterMemories}
-        />
+        <motion.div
+          initial={{ opacity: 0, y: 28, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.54, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-5 min-w-0 w-full"
+        >
+          <TerminalWorkspace
+            onOpenResume={onOpenResume}
+            onEnterMemories={onEnterMemories}
+          />
+        </motion.div>
       </div>
     </section>
   );

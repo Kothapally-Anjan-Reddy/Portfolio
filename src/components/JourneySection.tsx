@@ -9,10 +9,16 @@ export function JourneySection({ onSelectCredential }: JourneySectionProps) {
   return (
     <section
       id="journey"
-      className="w-full border-t border-zinc-200 dark:border-white/[0.07] bg-transparent"
+      className="section-divider-glow w-full border-t border-zinc-200 dark:border-white/[0.07] bg-transparent"
     >
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-16 lg:py-20 flex flex-col gap-gutter-xl">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md"
+        >
           <div className="flex flex-col gap-gutter-xs">
             <span className="font-mono text-label-sm text-indigo-600 dark:text-sky-400 uppercase tracking-wider">
               Education &amp; Academic Track
@@ -24,18 +30,22 @@ export function JourneySection({ onSelectCredential }: JourneySectionProps) {
           <span className="font-mono text-label-sm text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
             2021 — PRESENT
           </span>
-        </div>
+        </motion.div>
 
-        {/* Uniform 3-Column Equal-Height Cards with Modal Detail Popup */}
+        {/* Uniform 3-Column Equal-Height Cards Rising Staggered */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-          {EDUCATION_ACTIVITIES.map((entry) => (
+          {EDUCATION_ACTIVITIES.map((entry, idx) => (
             <motion.button
               key={entry.id}
               type="button"
+              initial={{ opacity: 0, y: 32, scale: 0.985 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.08 }}
               whileHover={{ y: -3 }}
               whileTap={{ scale: 0.985 }}
+              transition={{ duration: 0.46, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => onSelectCredential(entry)}
-              className="group text-left h-full min-h-[215px] min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] hover:border-indigo-400 dark:hover:border-indigo-400/55 p-gutter-lg flex flex-col justify-between gap-4 blue-card-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="group text-left h-full min-h-[215px] min-w-0 rounded-xl glass-card card-shine hud-frame border border-zinc-200 dark:border-white/[0.08] hover:border-indigo-400 dark:hover:border-indigo-400/55 p-gutter-lg flex flex-col justify-between gap-4 blue-card-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             >
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">

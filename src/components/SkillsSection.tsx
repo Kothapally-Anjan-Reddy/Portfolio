@@ -1,13 +1,20 @@
+import { motion } from 'motion/react';
 import { SKILL_DOMAINS } from '../data/portfolioData';
 
 export function SkillsSection() {
   return (
     <section
       id="skills"
-      className="w-full border-t border-zinc-200 dark:border-white/[0.07] bg-zinc-50/70 dark:bg-white/[0.012]"
+      className="section-divider-glow w-full border-t border-zinc-200 dark:border-white/[0.07] bg-zinc-50/70 dark:bg-white/[0.012]"
     >
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-16 lg:py-20 flex flex-col gap-gutter-xl">
-        <div className="flex flex-col gap-gutter-xs">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col gap-gutter-xs"
+        >
           <span className="font-mono text-label-sm text-indigo-600 dark:text-sky-400 uppercase tracking-wider">
             Technical Skills
           </span>
@@ -18,14 +25,23 @@ export function SkillsSection() {
             Focused engineering stack across languages, distributed backend systems, applied
             AI/ML research, and container infrastructure.
           </p>
-        </div>
+        </motion.div>
 
-        {/* Modern 2x2 HUD Capability Cards with Static Non-Clickable Badges */}
+        {/* Modern 2x2 Capability Cards Gliding Up Sequentially */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
-          {SKILL_DOMAINS.map((domain) => (
-            <div
+          {SKILL_DOMAINS.map((domain, idx) => (
+            <motion.div
               key={domain.id}
-              className="h-full min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-5 blue-card-hover"
+              initial={{ opacity: 0, y: 32, scale: 0.985 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.08 }}
+              whileHover={{ y: -3 }}
+              transition={{
+                duration: 0.46,
+                delay: (idx % 2) * 0.08 + Math.floor(idx / 2) * 0.06,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="h-full min-w-0 rounded-xl glass-card card-shine hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-5 blue-card-hover"
             >
               <div className="flex flex-col gap-3">
                 <div className="flex items-start gap-3.5">
@@ -67,12 +83,18 @@ export function SkillsSection() {
                   </span>
                 ))}
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
 
-        {/* Concise Technical Reference Table */}
-        <div className="min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] overflow-hidden">
+        {/* Concise Technical Reference Table Rising From Below */}
+        <motion.div
+          initial={{ opacity: 0, y: 26 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+          className="min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] overflow-hidden"
+        >
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -83,8 +105,15 @@ export function SkillsSection() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-200/70 dark:divide-white/[0.06] text-[13px]">
-                {SKILL_DOMAINS.map((domain) => (
-                  <tr key={domain.id} className="galaxy-table-row">
+                {SKILL_DOMAINS.map((domain, idx) => (
+                  <motion.tr
+                    key={domain.id}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.34, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                    className="galaxy-table-row"
+                  >
                     <td className="py-2.5 px-5 font-title font-semibold text-zinc-900 dark:text-white whitespace-nowrap">
                       {domain.title}
                     </td>
@@ -94,12 +123,12 @@ export function SkillsSection() {
                     <td className="py-2.5 px-5 text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                       {domain.summary}
                     </td>
-                  </tr>
+                  </motion.tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

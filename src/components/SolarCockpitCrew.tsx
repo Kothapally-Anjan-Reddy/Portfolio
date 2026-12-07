@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'motion/react';
 import cruiserImg from '../assets/spaceship-cruiser.png';
 
 export interface ShipTelemetry {

@@ -9,11 +9,17 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
   return (
     <section
       id="projects"
-      className="w-full border-t border-zinc-200 dark:border-white/[0.07] bg-zinc-50/70 dark:bg-white/[0.012]"
+      className="section-divider-glow w-full border-t border-zinc-200 dark:border-white/[0.07] bg-zinc-50/70 dark:bg-white/[0.012]"
     >
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-16 lg:py-20 flex flex-col gap-gutter-xl">
-        {/* Section Header */}
-        <div className="flex flex-col gap-gutter-xs">
+        {/* Section Header Rising Cleanly From Below */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col gap-gutter-xs"
+        >
           <span className="font-mono text-label-sm text-indigo-600 dark:text-sky-400 uppercase tracking-wider">
             Projects &amp; Research
           </span>
@@ -24,22 +30,23 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
             Engineering builds and comparative LLM research showing what each project solves, the
             skills demonstrated, and who it helps.
           </p>
-        </div>
+        </motion.div>
 
-        {/* Clean 2x2 Project & Research Grid with HUD Corner Accents */}
+        {/* Clean 2x2 Project & Research Grid Gliding Up Sequentially */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
           {PROJECTS.map((project, idx) => (
             <motion.article
               key={project.id}
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
+              initial={{ opacity: 0, y: 34, scale: 0.985 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.08 }}
+              whileHover={{ y: -3 }}
               transition={{
-                duration: 0.3,
-                delay: idx * 0.06,
+                duration: 0.48,
+                delay: (idx % 2) * 0.08 + Math.floor(idx / 2) * 0.06,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="group h-full min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-gutter-lg blue-card-hover"
+              className="group h-full min-w-0 rounded-xl glass-card card-shine hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-gutter-lg blue-card-hover"
             >
               <div className="flex flex-col gap-gutter-md">
                 <div className="flex items-center justify-between gap-gutter-md">
@@ -131,8 +138,14 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
           ))}
         </div>
 
-        {/* Scannable Specification Table */}
-        <div className="min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] overflow-hidden">
+        {/* Scannable Specification Table Gliding Up From Below */}
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] overflow-hidden"
+        >
           <div className="px-4 sm:px-5 py-3.5 border-b border-zinc-200 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2 bg-zinc-100/75 dark:bg-[#14161D]">
             <span className="font-mono text-label-sm text-indigo-600 dark:text-sky-300 uppercase tracking-wider font-medium">
               Project &amp; Research Index Matrix
@@ -154,9 +167,13 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-200/70 dark:divide-white/[0.06] text-[13px]">
-                {PROJECTS.map((project) => (
-                  <tr
+                {PROJECTS.map((project, idx) => (
+                  <motion.tr
                     key={project.id}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.35, delay: idx * 0.055, ease: [0.22, 1, 0.36, 1] }}
                     onClick={() => onSelectProject(project)}
                     className="galaxy-table-row cursor-pointer"
                   >
@@ -188,12 +205,12 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                         </span>
                       </a>
                     </td>
-                  </tr>
+                  </motion.tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
