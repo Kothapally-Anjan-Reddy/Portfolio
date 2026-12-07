@@ -30,6 +30,7 @@ interface SolarWebGLCanvasProps {
   onPointerMoveCanvas: (e: React.PointerEvent<HTMLCanvasElement>) => void;
   onClickCanvas: (e: React.MouseEvent<HTMLCanvasElement>) => void;
   cursorPointer: boolean;
+  theme: 'dark' | 'light';
 }
 
 const PLANET_TYPE_MAP: Record<PlanetId, number> = {
@@ -118,6 +119,7 @@ uniform vec3 uSunDir;
 uniform float uFocalNorm;
 uniform float uTime;
 uniform float uSpeed;
+uniform float uLightMode;
 
 float hash21(vec2 p) {
   p = fract(p * vec2(127.1, 311.7));
@@ -196,41 +198,52 @@ void main() {
   vec2 radialDir = normalize(pxOffset + vec2(0.0001));
   float speedWarp = clamp(abs(uSpeed) * 0.085, 0.0, 3.0);
 
-  // Deep astronomical void
-  vec3 col = vec3(0.007, 0.011, 0.022);
+  // Astronomical void vs bright Daytime Sun Observatory gradient
+  vec3 nightVoid = vec3(0.011, 0.012, 0.018);
+  vec3 dayZenith = vec3(0.75, 0.87, 0.99);
+  vec3 dayHorizon = vec3(0.95, 0.97, 1.0);
+  float horizonMix = clamp(1.0 - abs(viewDir.y) * 1.15, 0.0, 1.0);
+  vec3 col = mix(nightVoid, mix(dayZenith, dayHorizon, horizonMix * 0.72), uLightMode);
 
-  // 3D Milky Way dust lane & cool indigo star clouds
-  float galPlane = (lat - lon * 0.44 + 0.14);
-  float bandProfile = exp(-galPlane * galPlane * 7.8);
-  float dust = fbm2(skyCoord * 3.8 + vec2(1.4, 2.7));
-  float darkRift = smoothstep(0.42, 0.68, fbm2(skyCoord * 6.9 + 5.1));
-  vec3 milkyCol = mix(vec3(0.016, 0.028, 0.058), vec3(0.044, 0.072, 0.145), dust);
-  col += milkyCol * bandProfile * (0.45 + 0.55 * dust) * (1.0 - 0.52 * darkRift);
+  if (uLightMode < 0.5) {
+    // 3D Milky Way dust lane & cool indigo star clouds
+    float galPlane = (lat - lon * 0.44 + 0.14);
+    float bandProfile = exp(-galPlane * galPlane * 7.8);
+    float dust = fbm2(skyCoord * 3.8 + vec2(1.4, 2.7));
+    float darkRift = smoothstep(0.42, 0.68, fbm2(skyCoord * 6.9 + 5.1));
+    vec3 milkyCol = mix(vec3(0.018, 0.024, 0.048), vec3(0.045, 0.056, 0.115), dust);
+    col += milkyCol * bandProfile * (0.45 + 0.55 * dust) * (1.0 - 0.52 * darkRift);
+  } else {
+    // High-altitude sunlit atmospheric scatter wisps
+    float wisps = fbm2(skyCoord * 2.4 + vec2(uTime * 0.008, 1.9));
+    col += vec3(0.04, 0.05, 0.06) * smoothstep(0.42, 0.78, wisps);
+  }
 
   // True 3D Sun photosphere & coronal flare glow when viewing toward the inner solar quadrant
   float sunCos = dot(viewDir, normalize(uSunDir));
   float sunAng = acos(clamp(sunCos, -1.0, 1.0));
-  if (sunAng < 0.75) {
-    float coronaWide = exp(-sunAng * 7.5) * 0.42;
-    float coronaInner = exp(-sunAng * 28.0) * 0.85;
-    float photosphere = smoothstep(0.024, 0.007, sunAng) * 1.45;
-    col += vec3(1.0, 0.58, 0.18) * coronaWide;
-    col += vec3(1.0, 0.86, 0.54) * coronaInner;
-    col += vec3(1.0, 0.97, 0.90) * photosphere;
+  if (sunAng < mix(0.75, 1.15, uLightMode)) {
+    float coronaWide = exp(-sunAng * mix(7.5, 3.8, uLightMode)) * mix(0.42, 0.24, uLightMode);
+    float coronaInner = exp(-sunAng * 24.0) * mix(0.85, 0.42, uLightMode);
+    float photosphere = smoothstep(0.026, 0.007, sunAng) * mix(1.45, 0.95, uLightMode);
+    col += vec3(1.0, 0.72, 0.28) * coronaWide;
+    col += vec3(1.0, 0.88, 0.62) * coronaInner;
+    col += vec3(1.0, 0.98, 0.92) * photosphere;
   }
 
-  // Four irrational-angle spherical skybox star shells
+  // Four irrational-angle spherical skybox star shells (dimmed in daylight except brightest markers)
   mat2 r1 = mat2(0.9089, -0.4169, 0.4169, 0.9089);
   mat2 r2 = mat2(0.3717, -0.9284, 0.9284, 0.3717);
   mat2 r3 = mat2(-0.7165, -0.6976, 0.6976, -0.7165);
   mat2 r4 = mat2(0.6448, 0.7643, -0.7643, 0.6448);
 
-  col += starLayer((r1 * skyCoord) * 112.0, 0.81, speedWarp * 0.15, r1 * radialDir, uTime, 1.3) * vec3(0.60, 0.65, 0.75);
-  col += starLayer((r2 * skyCoord) * 62.0,  0.86, speedWarp * 0.45, r2 * radialDir, uTime, 19.7) * vec3(0.84, 0.88, 0.95);
-  col += starLayer((r3 * skyCoord) * 32.0,  0.91, speedWarp * 0.92, r3 * radialDir, uTime, 53.1) * vec3(1.04, 1.01, 0.96);
-  col += starLayer((r4 * skyCoord) * 17.0,  0.945, speedWarp * 1.40, r4 * radialDir, uTime, 97.4) * vec3(1.12, 1.16, 1.24);
+  float starAtten = mix(1.0, 0.08, uLightMode);
+  col += starLayer((r1 * skyCoord) * 112.0, 0.81, speedWarp * 0.15, r1 * radialDir, uTime, 1.3) * vec3(0.60, 0.65, 0.75) * starAtten;
+  col += starLayer((r2 * skyCoord) * 62.0,  0.86, speedWarp * 0.45, r2 * radialDir, uTime, 19.7) * vec3(0.84, 0.88, 0.95) * starAtten;
+  col += starLayer((r3 * skyCoord) * 32.0,  0.91, speedWarp * 0.92, r3 * radialDir, uTime, 53.1) * vec3(1.04, 1.01, 0.96) * (starAtten * 1.4);
+  col += starLayer((r4 * skyCoord) * 17.0,  0.945, speedWarp * 1.40, r4 * radialDir, uTime, 97.4) * vec3(1.12, 1.16, 1.24) * mix(1.0, 0.24, uLightMode);
 
-  col = col / (1.0 + col * 0.18);
+  col = mix(col / (1.0 + col * 0.18), min(col, vec3(0.995)), uLightMode);
   fragColor = vec4(col, 1.0);
 }
 `;
@@ -265,6 +278,7 @@ uniform float uFocal;
 uniform int uType;
 uniform float uTime;
 uniform float uHovered;
+uniform float uLightMode;
 
 float hash3(vec3 p) {
   p = fract(p * 0.3183099 + 0.1);
@@ -510,10 +524,10 @@ void main() {
       float spec = pow(max(dot(bumpedN, H), 0.0), 48.0) * specMask;
       float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.4);
 
-      vec3 ambient = albedo * 0.095;
-      vec3 lit = albedo * diff * ringShadowOnBody * 1.22 + vec3(1.0, 0.96, 0.88) * spec * 0.95;
-      vec3 rim = atmosTint * fresnel * (0.24 + 0.65 * max(macroNdotL + 0.38, 0.0));
-      vec3 cityLights = vec3(1.0, 0.78, 0.38) * nightGlow * smoothstep(0.06, -0.32, macroNdotL) * 1.50;
+      vec3 ambient = mix(albedo * 0.10, mix(albedo * 0.34, vec3(0.76, 0.85, 0.96) * albedo, 0.38), uLightMode);
+      vec3 lit = albedo * diff * ringShadowOnBody * mix(1.22, 1.10, uLightMode) + vec3(1.0, 0.96, 0.88) * spec * 0.92;
+      vec3 rim = atmosTint * fresnel * (mix(0.24, 0.35, uLightMode) + 0.60 * max(macroNdotL + 0.38, 0.0));
+      vec3 cityLights = vec3(1.0, 0.78, 0.38) * nightGlow * smoothstep(0.06, -0.32, macroNdotL) * mix(1.50, 0.35, uLightMode);
 
       sphereCol = ambient + lit + rim + cityLights;
     }
@@ -570,7 +584,7 @@ void main() {
     if (uHovered > 0.5) {
       float ringHighlight = smoothstep(0.055, 0.0, abs(dNorm - 1.16));
       halo += ringHighlight * 0.48;
-      atmosTint = mix(atmosTint, vec3(0.28, 0.80, 1.0), 0.75);
+      atmosTint = mix(atmosTint, mix(vec3(0.28, 0.80, 1.0), vec3(0.31, 0.27, 0.90), uLightMode), 0.78);
     }
   }
 
@@ -642,10 +656,12 @@ export function SolarWebGLCanvas({
   onPointerMoveCanvas,
   onClickCanvas,
   cursorPointer,
+  theme,
 }: SolarWebGLCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dockedRef = useRef<PlanetId | null>(dockedId);
   const hoveredRef = useRef<PlanetId | null>(hoveredId);
+  const themeRef = useRef<'dark' | 'light'>(theme);
   const [useFallback2D, setUseFallback2D] = useState(false);
 
   useEffect(() => {
@@ -655,6 +671,10 @@ export function SolarWebGLCanvas({
   useEffect(() => {
     hoveredRef.current = hoveredId;
   }, [hoveredId]);
+
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
 
   useEffect(() => {
     if (useFallback2D) return;
@@ -713,6 +733,7 @@ export function SolarWebGLCanvas({
       focalNorm: gl.getUniformLocation(bgProg, 'uFocalNorm'),
       time: gl.getUniformLocation(bgProg, 'uTime'),
       speed: gl.getUniformLocation(bgProg, 'uSpeed'),
+      lightMode: gl.getUniformLocation(bgProg, 'uLightMode'),
     };
     const pLocs = {
       center: gl.getUniformLocation(planetProg, 'uCenter'),
@@ -726,6 +747,7 @@ export function SolarWebGLCanvas({
       type: gl.getUniformLocation(planetProg, 'uType'),
       time: gl.getUniformLocation(planetProg, 'uTime'),
       hovered: gl.getUniformLocation(planetProg, 'uHovered'),
+      lightMode: gl.getUniformLocation(planetProg, 'uLightMode'),
     };
 
     let width = window.innerWidth;
@@ -783,6 +805,7 @@ export function SolarWebGLCanvas({
       gl.uniform1f(bgLocs.focalNorm, focalNorm);
       gl.uniform1f(bgLocs.time, time);
       gl.uniform1f(bgLocs.speed, velocityRef.current);
+      gl.uniform1f(bgLocs.lightMode, themeRef.current === 'light' ? 1.0 : 0.0);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
       const cxCenter = width * 0.5;
@@ -821,6 +844,7 @@ export function SolarWebGLCanvas({
       gl.uniform2f(pLocs.res, width, height);
       gl.uniform1f(pLocs.focal, focal);
       gl.uniform1f(pLocs.time, time);
+      gl.uniform1f(pLocs.lightMode, themeRef.current === 'light' ? 1.0 : 0.0);
 
       for (let i = 0; i < visible.length; i++) {
         const p = visible[i];
@@ -901,7 +925,7 @@ export function SolarWebGLCanvas({
     const render2D = () => {
       const w = (canvas.width = window.innerWidth);
       const h = (canvas.height = window.innerHeight);
-      ctx.fillStyle = '#04070E';
+      ctx.fillStyle = themeRef.current === 'light' ? '#EDF5FE' : '#09090B';
       ctx.fillRect(0, 0, w, h);
 
       const pose = camPoseRef.current;

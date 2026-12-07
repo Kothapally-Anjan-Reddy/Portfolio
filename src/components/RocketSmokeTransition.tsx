@@ -3,6 +3,7 @@ import launchRocketImg from '../assets/launch-rocket.png';
 
 interface RocketSmokeTransitionProps {
   phase: 'idle' | 'entering' | 'exiting';
+  theme?: 'dark' | 'light';
 }
 
 // Lightweight compositor-friendly smoke clouds (zero stacked CSS filter blurs)
@@ -14,9 +15,10 @@ const SMOKE_PUFFS = [
   { left: '50%', bottom: '20%', size: 580, delay: 0.08 },
 ];
 
-export function RocketSmokeTransition({ phase }: RocketSmokeTransitionProps) {
+export function RocketSmokeTransition({ phase, theme = 'dark' }: RocketSmokeTransitionProps) {
   const prefersReducedMotion = useReducedMotion();
   const active = phase !== 'idle';
+  const isLight = theme === 'light';
 
   return (
     <AnimatePresence>
@@ -29,7 +31,7 @@ export function RocketSmokeTransition({ phase }: RocketSmokeTransitionProps) {
           transition={{ duration: 0.28 }}
           className="fixed inset-0 z-[70] pointer-events-none overflow-hidden"
         >
-          {/* Fullscreen Bright Mist Veil */}
+          {/* Fullscreen Transition Veil matched to active Light/Dark Observatory Theme */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: [0, 0.92, 1, 0.96] }}
@@ -38,7 +40,11 @@ export function RocketSmokeTransition({ phase }: RocketSmokeTransitionProps) {
               duration: prefersReducedMotion ? 0.2 : 0.95,
               ease: 'easeInOut',
             }}
-            className="absolute inset-0 bg-gradient-to-t from-white via-slate-50 to-sky-50 will-change-opacity"
+            className={`absolute inset-0 will-change-opacity ${
+              isLight
+                ? 'bg-gradient-to-t from-white via-[#FAFAFA] to-sky-50'
+                : 'bg-gradient-to-t from-[#09090B] via-[#111218] to-[#0B1020]'
+            }`}
           />
 
           {!prefersReducedMotion && (
@@ -64,8 +70,9 @@ export function RocketSmokeTransition({ phase }: RocketSmokeTransitionProps) {
                     width: puff.size,
                     height: puff.size,
                     transform: 'translateX(-50%)',
-                    background:
-                      'radial-gradient(circle, rgba(255,255,255,0.98) 0%, rgba(241,245,249,0.88) 48%, rgba(255,255,255,0) 74%)',
+                    background: isLight
+                      ? 'radial-gradient(circle, rgba(255,255,255,0.98) 0%, rgba(244,244,245,0.88) 48%, rgba(255,255,255,0) 74%)'
+                      : 'radial-gradient(circle, rgba(224,231,255,0.22) 0%, rgba(17,18,24,0.88) 48%, rgba(9,9,11,0) 74%)',
                   }}
                   className="absolute rounded-full will-change-transform"
                 />
@@ -131,7 +138,11 @@ export function RocketSmokeTransition({ phase }: RocketSmokeTransitionProps) {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: [0, 1, 1], y: 0 }}
               transition={{ duration: 0.45 }}
-              className="px-5 py-2.5 rounded-full bg-slate-900/90 text-white font-mono text-label-sm uppercase tracking-widest shadow-xl border border-sky-400/45"
+              className={`px-5 py-2.5 rounded-full font-mono text-label-sm uppercase tracking-widest shadow-xl border ${
+                isLight
+                  ? 'bg-white/95 text-zinc-950 border-indigo-200'
+                  : 'bg-[#111216]/95 text-zinc-50 border-indigo-400/40'
+              }`}
             >
               {phase === 'entering'
                 ? 'IGNITION // LAUNCHING OVERVIEW'

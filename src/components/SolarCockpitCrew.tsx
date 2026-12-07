@@ -15,6 +15,7 @@ interface SolarCockpitCrewProps {
   direction: 'forward' | 'reverse';
   botStatus: string;
   telemetryRef?: React.MutableRefObject<ShipTelemetry>;
+  theme?: 'dark' | 'light';
 }
 
 export const SolarCockpitCrew: React.FC<SolarCockpitCrewProps> = ({
@@ -23,7 +24,9 @@ export const SolarCockpitCrew: React.FC<SolarCockpitCrewProps> = ({
   direction,
   botStatus,
   telemetryRef,
+  theme = 'dark',
 }) => {
+  const isLight = theme === 'light';
   const prefersReduced = useReducedMotion();
   const rigRef = useRef<HTMLDivElement>(null);
   const plumeMainRef = useRef<HTMLDivElement>(null);
@@ -190,17 +193,33 @@ export const SolarCockpitCrew: React.FC<SolarCockpitCrewProps> = ({
           src={cruiserImg}
           alt="Deep-space cruiser with autonomous companion robot peering through the side observation viewport"
           draggable={false}
-          className="relative z-10 block h-auto w-full drop-shadow-[0_18px_34px_rgba(0,0,0,0.85)]"
+          className={`relative z-10 block h-auto w-full ${
+            isLight
+              ? 'drop-shadow-[0_14px_26px_rgba(9,9,11,0.28)]'
+              : 'drop-shadow-[0_18px_34px_rgba(0,0,0,0.85)]'
+          }`}
         />
 
         <div className="relative z-30 mt-1 flex justify-end pr-2 sm:pr-4">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/60 bg-[#070A10]/80 px-2.5 py-0.5 text-[10px] font-mono tracking-wide text-slate-300 backdrop-blur-md">
+          <div
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-mono tracking-wide backdrop-blur-md border ${
+              isLight
+                ? 'border-zinc-200 bg-white/88 text-zinc-700 shadow-xs'
+                : 'border-white/15 bg-[#09090B]/82 text-zinc-300'
+            }`}
+          >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                isFlying ? 'animate-pulse bg-sky-400' : 'bg-emerald-400/90'
+                isFlying
+                  ? 'animate-pulse bg-indigo-500 dark:bg-sky-400'
+                  : 'bg-emerald-500 dark:bg-emerald-400'
               }`}
             />
-            <span className="max-w-[235px] truncate text-slate-200">{botStatus}</span>
+            <span
+              className={`max-w-[235px] truncate ${isLight ? 'text-zinc-900' : 'text-zinc-100'}`}
+            >
+              {botStatus}
+            </span>
           </div>
         </div>
       </div>

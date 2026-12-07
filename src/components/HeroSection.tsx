@@ -51,7 +51,7 @@ export function HeroSection({
           className="pointer-events-none absolute left-4 top-8 z-20 hidden sm:flex items-center"
         >
           <div className="relative">
-            <span className="absolute -bottom-10 left-1/2 -translate-x-1/2 w-1.5 h-16 rounded-full bg-gradient-to-t from-transparent via-amber-500/65 dark:via-blue-500/70 to-amber-300 dark:to-sky-300 blur-[2px]" />
+            <span className="absolute -bottom-10 left-1/2 -translate-x-1/2 w-1.5 h-16 rounded-full bg-gradient-to-t from-transparent via-indigo-500/65 dark:via-sky-500/70 to-indigo-300 dark:to-sky-300 blur-[2px]" />
             <RocketSprite size={24} thrusting />
           </div>
         </motion.div>
@@ -68,55 +68,55 @@ export function HeroSection({
         >
           <span
             role="status"
-            className="inline-flex items-center gap-gutter-sm px-3.5 py-1.5 rounded-md glass-card hud-frame border border-slate-900/10 dark:border-white/[0.1] text-slate-800 dark:text-dark-on-surface font-mono text-label-sm tracking-wider uppercase"
+            className="inline-flex items-center gap-gutter-sm px-3.5 py-1.5 rounded-md glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] text-zinc-800 dark:text-zinc-200 font-mono text-label-sm tracking-wider uppercase"
           >
             <span className="relative flex h-2 w-2" aria-hidden="true">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-65" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-65" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
             </span>
             <span>{ENGINEER_PROFILE.availability} · CGPA 8.99</span>
           </span>
 
-          <h1 className="font-display text-display-lg-mobile md:text-display-lg text-slate-950 dark:text-white text-balance">
+          <h1 className="font-display text-display-lg-mobile md:text-display-lg text-zinc-950 dark:text-white text-balance">
             Building{' '}
-            <span className="text-amber-600 dark:text-sky-300">
+            <span className="text-indigo-600 dark:text-sky-300">
               intelligent systems.
             </span>
             <br />
             Engineering{' '}
-            <span className="text-sky-700 dark:text-violet-300">
+            <span className="text-sky-700 dark:text-indigo-300">
               real-world
             </span>{' '}
             solutions.
           </h1>
 
-          <p className="font-body text-body-lg text-slate-600 dark:text-dark-on-surface-variant max-w-prose text-pretty">
+          <p className="font-body text-body-lg text-zinc-600 dark:text-zinc-400 max-w-prose text-pretty">
             {ENGINEER_PROFILE.bioLead}
           </p>
 
-          {/* Compact Architectural Metric Strip (Clean Techfest Telemetry Look) */}
-          <div className="w-full max-w-xl grid grid-cols-3 divide-x divide-slate-900/10 dark:divide-white/10 rounded-lg glass-card border border-slate-900/10 dark:border-white/[0.08] py-2.5 px-2">
+          {/* Compact Architectural Metric Strip (Vercel / Linear Crisp Metric Strip) */}
+          <div className="w-full max-w-xl grid grid-cols-3 divide-x divide-zinc-200 dark:divide-white/[0.08] rounded-lg glass-card border border-zinc-200 dark:border-white/[0.08] py-2.5 px-2">
             <div className="px-3 flex flex-col">
-              <span className="font-mono text-title-md text-slate-900 dark:text-sky-300 tabular-nums">
+              <span className="font-mono text-title-md text-zinc-950 dark:text-sky-300 tabular-nums">
                 8.99 / 10
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 B.Tech CGPA
               </span>
             </div>
             <div className="px-3 flex flex-col">
-              <span className="font-mono text-title-md text-slate-900 dark:text-violet-300 tabular-nums">
+              <span className="font-mono text-title-md text-indigo-600 dark:text-indigo-300 tabular-nums">
                 250+ DSA
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 15+ Contests
               </span>
             </div>
             <div className="px-3 flex flex-col">
-              <span className="font-mono text-title-md text-slate-900 dark:text-amber-300 tabular-nums">
+              <span className="font-mono text-title-md text-sky-700 dark:text-emerald-300 tabular-nums">
                 Top 350+
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 IIIT-D Ideathon
               </span>
             </div>
@@ -129,7 +129,7 @@ export function HeroSection({
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={handleRocketLaunch}
-              className="group inline-flex items-center justify-center gap-2.5 px-gutter-lg py-3 rounded-lg bg-slate-950 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 border border-slate-900/15 dark:border-violet-400/35 text-white font-label text-label-lg whitespace-nowrap shrink-0 shadow-[0_8px_24px_-8px_rgba(15,23,42,0.28)] dark:shadow-[0_8px_28px_-6px_rgba(99,102,241,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 cursor-pointer"
+              className="group inline-flex items-center justify-center gap-2.5 px-gutter-lg py-3 rounded-lg bg-zinc-950 hover:bg-zinc-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 border border-zinc-900 dark:border-indigo-400/35 text-white font-label text-label-lg whitespace-nowrap shrink-0 shadow-[0_8px_24px_-8px_rgba(9,9,11,0.28)] dark:shadow-[0_8px_28px_-6px_rgba(99,102,241,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
             >
               <span className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-150 flex items-center">
                 <RocketSprite size={14} thrusting={padThrusting} />
@@ -142,7 +142,7 @@ export function HeroSection({
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={onOpenResume}
-              className="inline-flex items-center justify-center gap-2.5 px-gutter-lg py-3 rounded-lg glass-card hud-frame border border-slate-900/15 dark:border-white/15 text-slate-900 dark:text-dark-on-surface font-label text-label-lg whitespace-nowrap shrink-0 transition-colors hover:border-amber-500/60 dark:hover:border-sky-400/60 hover:text-amber-700 dark:hover:text-sky-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2.5 px-gutter-lg py-3 rounded-lg glass-card hud-frame border border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-zinc-100 font-label text-label-lg whitespace-nowrap shrink-0 transition-colors hover:border-indigo-400 dark:hover:border-sky-400/60 hover:text-indigo-600 dark:hover:text-sky-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 description

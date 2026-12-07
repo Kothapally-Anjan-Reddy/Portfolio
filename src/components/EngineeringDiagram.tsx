@@ -155,12 +155,12 @@ export function EngineeringDiagram({ type }: EngineeringDiagramProps) {
     config.stages.find((s) => s.id === selectedStageId) ?? config.stages[0];
 
   return (
-    <div className="rounded-lg bg-slate-900/[0.03] dark:bg-dark-surface-container-lowest/90 border border-slate-900/10 dark:border-white/10 p-gutter-md flex flex-col gap-3">
+    <div className="rounded-lg bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/10 p-gutter-md flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-[11px] text-amber-700 dark:text-sky-400 uppercase tracking-wider">
+        <span className="font-mono text-[11px] text-indigo-600 dark:text-sky-400 uppercase tracking-wider font-medium">
           ARCHITECTURE_FLOW // {config.title}
         </span>
-        <span className="font-mono text-[11px] text-slate-500 dark:text-dark-on-surface-variant">
+        <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
           Click a stage to inspect
         </span>
       </div>
@@ -176,18 +176,18 @@ export function EngineeringDiagram({ type }: EngineeringDiagramProps) {
                 onClick={() => setSelectedStageId(stage.id)}
                 className={`w-full text-left rounded-md border p-3 flex flex-col justify-between gap-1 transition-all duration-150 cursor-pointer ${
                   isActive
-                    ? 'bg-amber-500/12 dark:bg-dark-secondary-container/90 border-amber-500 dark:border-sky-400 shadow-[0_0_18px_-6px_rgba(245,158,11,0.3)] dark:shadow-[0_0_18px_-6px_rgba(56,189,248,0.5)]'
-                    : 'bg-white/60 dark:bg-white/[0.03] border-slate-900/10 dark:border-white/10 hover:border-slate-900/25 dark:hover:border-white/25'
+                    ? 'bg-indigo-50 dark:bg-indigo-500/15 border-indigo-400 dark:border-sky-400 shadow-xs'
+                    : 'bg-white dark:bg-white/[0.03] border-zinc-200 dark:border-white/10 hover:border-zinc-300 dark:hover:border-white/25'
                 }`}
               >
                 <span
                   className={`font-mono text-[12px] font-semibold ${
-                    isActive ? 'text-amber-800 dark:text-sky-300' : 'text-slate-900 dark:text-white'
+                    isActive ? 'text-indigo-700 dark:text-sky-300' : 'text-zinc-900 dark:text-white'
                   }`}
                 >
                   {stage.label}
                 </span>
-                <span className="font-mono text-[11px] text-slate-600 dark:text-dark-on-surface-variant">
+                <span className="font-mono text-[11px] text-zinc-600 dark:text-zinc-400">
                   {stage.sublabel}
                 </span>
               </button>
@@ -195,7 +195,7 @@ export function EngineeringDiagram({ type }: EngineeringDiagramProps) {
               {idx < config.stages.length - 1 && (
                 <div
                   aria-hidden="true"
-                  className="hidden sm:flex items-center justify-center w-2.5 -mr-2.5 z-10 text-amber-600/80 dark:text-sky-400/75 font-mono text-[12px]"
+                  className="hidden sm:flex items-center justify-center w-2.5 -mr-2.5 z-10 text-indigo-500 dark:text-sky-400/75 font-mono text-[12px]"
                 >
                   →
                 </div>
@@ -213,12 +213,12 @@ export function EngineeringDiagram({ type }: EngineeringDiagramProps) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -5 }}
           transition={{ duration: 0.16 }}
-          className="rounded-md bg-white/75 dark:bg-white/[0.04] border border-slate-900/10 dark:border-white/10 px-3.5 py-2.5 flex items-start gap-2.5"
+          className="rounded-md bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 px-3.5 py-2.5 flex items-start gap-2.5"
         >
-          <span className="font-mono text-label-sm text-amber-700 dark:text-sky-300 shrink-0 mt-0.5">
+          <span className="font-mono text-label-sm text-indigo-600 dark:text-sky-300 shrink-0 mt-0.5 font-medium">
             [{activeStage.label}]
           </span>
-          <p className="font-body text-[13px] text-slate-800 dark:text-dark-on-surface leading-relaxed">
+          <p className="font-body text-[13px] text-zinc-800 dark:text-zinc-200 leading-relaxed">
             {activeStage.detail}
           </p>
         </motion.div>

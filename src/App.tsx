@@ -65,7 +65,7 @@ export default function App() {
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#050611' : '#F4F7FC');
+      meta.setAttribute('content', theme === 'dark' ? '#09090B' : '#FAFAFA');
     }
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -243,7 +243,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col relative overflow-x-clip bg-[#F4F7FC] text-slate-900 dark:bg-dark-background dark:text-dark-on-background transition-colors duration-300">
+      <div className="min-h-screen flex flex-col relative overflow-x-clip bg-[#FAFAFA] text-zinc-950 dark:bg-[#09090B] dark:text-zinc-50 transition-colors duration-300">
         {/* Moving Solar Day / Galaxy Night Backdrop */}
         <UniverseBackdrop
           activeSection={viewMode === 'memories' ? 'overview' : activeSection}
@@ -257,11 +257,15 @@ export default function App() {
           aria-hidden="true"
         />
 
-        {/* Rocket + Fire + White Smoke Screen Transition */}
-        <RocketSmokeTransition phase={smokePhase} />
+        {/* Rocket + Fire + Smoke Screen Transition */}
+        <RocketSmokeTransition phase={smokePhase} theme={theme} />
 
         {viewMode === 'memories' ? (
-          <MemoriesSolarSystem onExit={handleExitMemories} />
+          <MemoriesSolarSystem
+            onExit={handleExitMemories}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+          />
         ) : (
           <>
             <Navbar

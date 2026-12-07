@@ -12,7 +12,6 @@ interface Particle {
   z: number;
   radius: number;
   baseAlpha: number;
-  rgb: string;
   twinklePhase: number;
   twinkleSpeed: number;
   hasFlare: boolean;
@@ -29,23 +28,25 @@ const SECTION_AURA_POSITION: Record<string, string> = {
   contact: '50% 78%',
 };
 
+// Realistic spectral blackbody tints for dark Galaxy stars
 const NIGHT_SPECTRA = [
-  '203, 219, 255',
-  '232, 241, 255',
-  '255, 255, 255',
-  '255, 246, 224',
-  '255, 225, 186',
+  '191, 219, 254', // O/B ice blue
+  '224, 231, 255', // A crisp silver-indigo
+  '255, 255, 255', // F pure white
+  '254, 243, 199', // G warm white
+  '221, 214, 254', // subtle violet nebula glint
 ];
 
+// Subtle translucent sky-light motes for clean Daylight Sky theme
 const DAY_SPECTRA = [
-  '217, 119, 6',
-  '245, 158, 11',
-  '2, 132, 199',
-  '14, 165, 233',
-  '148, 163, 184',
+  '99, 102, 241',  // crisp indigo hint
+  '14, 165, 233',  // sky cerulean
+  '245, 158, 11',  // subtle warm sun glint
+  '161, 161, 170', // soft slate dust
+  '56, 189, 248',  // atmospheric cyan
 ];
 
-function createGlowSprite(rgb: string, alphaBoost = 0.65): HTMLCanvasElement {
+function createGlowSprite(rgb: string, alphaBoost = 0.6): HTMLCanvasElement {
   const size = 40;
   const off = document.createElement('canvas');
   off.width = size;
@@ -64,7 +65,7 @@ function createGlowSprite(rgb: string, alphaBoost = 0.65): HTMLCanvasElement {
 }
 
 function createCursorAuraSprite(isDark: boolean): HTMLCanvasElement {
-  const size = 380;
+  const size = 360;
   const off = document.createElement('canvas');
   off.width = size;
   off.height = size;
@@ -73,13 +74,13 @@ function createCursorAuraSprite(isDark: boolean): HTMLCanvasElement {
     const r = size * 0.5;
     const grad = octx.createRadialGradient(r, r, 0, r, r, r);
     if (isDark) {
-      grad.addColorStop(0, 'rgba(56, 189, 248, 0.055)');
-      grad.addColorStop(0.5, 'rgba(99, 102, 241, 0.024)');
-      grad.addColorStop(1, 'rgba(59, 130, 246, 0)');
+      grad.addColorStop(0, 'rgba(129, 140, 248, 0.055)');
+      grad.addColorStop(0.5, 'rgba(56, 189, 248, 0.022)');
+      grad.addColorStop(1, 'rgba(99, 102, 241, 0)');
     } else {
-      grad.addColorStop(0, 'rgba(245, 158, 11, 0.075)');
-      grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.032)');
-      grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      grad.addColorStop(0, 'rgba(79, 70, 229, 0.05)');
+      grad.addColorStop(0.5, 'rgba(245, 158, 11, 0.025)');
+      grad.addColorStop(1, 'rgba(79, 70, 229, 0)');
     }
     octx.fillStyle = grad;
     octx.fillRect(0, 0, size, size);
@@ -109,8 +110,8 @@ export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseB
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reducedMotion = motionQuery.matches;
 
-    const nightSprites = NIGHT_SPECTRA.map((rgb) => createGlowSprite(rgb, 0.65));
-    const daySprites = DAY_SPECTRA.map((rgb) => createGlowSprite(rgb, 0.42));
+    const nightSprites = NIGHT_SPECTRA.map((rgb) => createGlowSprite(rgb, 0.6));
+    const daySprites = DAY_SPECTRA.map((rgb) => createGlowSprite(rgb, 0.35));
     const darkCursorAura = createCursorAuraSprite(true);
     const lightCursorAura = createCursorAuraSprite(false);
 
@@ -132,12 +133,11 @@ export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseB
           x: Math.random() * width,
           y: Math.random() * height,
           z,
-          radius: 0.4 + magRoll * 1.25,
+          radius: 0.4 + magRoll * 1.2,
           baseAlpha: 0.24 + magRoll * 0.76,
-          rgb: NIGHT_SPECTRA[spriteIdx],
           twinklePhase: Math.random() * Math.PI * 2,
           twinkleSpeed: 0.7 + Math.random() * 1.8,
-          hasFlare: magRoll > 0.84,
+          hasFlare: magRoll > 0.85,
           spriteIdx,
         });
       }
@@ -217,24 +217,24 @@ export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseB
       if (!staticOnly && pointerActive && smoothCursorX >= 0) {
         ctx.drawImage(
           isDark ? darkCursorAura : lightCursorAura,
-          smoothCursorX - 190,
-          smoothCursorY - 190
+          smoothCursorX - 180,
+          smoothCursorY - 180
         );
       }
 
-      // Subtle architectural orbital arcs during Day / Sun mode (faint drafting lines over sunlit sky)
+      // Clean orbital trajectory hairlines in Day / Sun mode
       if (!isDark) {
-        const sunCx = width * 0.86 - pointerOffsetX * 1.4;
-        const sunCy = height * 0.14 - pointerOffsetY * 1.4;
-        ctx.strokeStyle = 'rgba(217, 119, 6, 0.075)';
+        const sunCx = width * 0.88 - pointerOffsetX * 1.4;
+        const sunCy = height * 0.12 - pointerOffsetY * 1.4;
+        ctx.strokeStyle = 'rgba(79, 70, 229, 0.06)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(sunCx, sunCy, Math.min(width, height) * 0.28, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(2, 132, 199, 0.055)';
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.055)';
         ctx.beginPath();
-        ctx.arc(sunCx, sunCy, Math.min(width, height) * 0.46, 0, Math.PI * 2);
+        ctx.arc(sunCx, sunCy, Math.min(width, height) * 0.44, 0, Math.PI * 2);
         ctx.stroke();
       }
 
@@ -242,7 +242,7 @@ export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseB
       const stepScale = dt * 60;
       const travelY = staticOnly
         ? 0
-        : (isDark ? 0.06 : -0.035) * stepScale + (scrollVelocity * 0.36 + warpExtra * 0.45) * stepScale;
+        : (isDark ? 0.06 : -0.03) * stepScale + (scrollVelocity * 0.36 + warpExtra * 0.45) * stepScale;
 
       const palette = isDark ? NIGHT_SPECTRA : DAY_SPECTRA;
       const sprites = isDark ? nightSprites : daySprites;
@@ -270,14 +270,14 @@ export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseB
           const dy = drawY - smoothCursorY;
           const distSq = dx * dx + dy * dy;
           if (distSq < 25000) {
-            hoverBoost = (1 - distSq / 25000) * (isDark ? 0.3 : 0.2);
+            hoverBoost = (1 - distSq / 25000) * (isDark ? 0.3 : 0.16);
           }
         }
 
         const twinkle = staticOnly
           ? 1
           : 0.78 + 0.22 * Math.sin(elapsed * p.twinkleSpeed + p.twinklePhase);
-        const dayScale = isDark ? 1 : 0.42;
+        const dayScale = isDark ? 1 : 0.34;
         const alpha = Math.min(1, (p.baseAlpha * twinkle + hoverBoost) * dayScale);
 
         const streakLen = staticOnly
@@ -297,7 +297,7 @@ export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseB
         } else {
           if (p.hasFlare) {
             const haloDiam = p.radius * 10.5;
-            ctx.globalAlpha = Math.min(1, alpha * 0.85);
+            ctx.globalAlpha = Math.min(1, alpha * 0.8);
             ctx.drawImage(
               sprites[p.spriteIdx],
               drawX - haloDiam * 0.5,
@@ -309,7 +309,7 @@ export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseB
 
             if (isDark) {
               const spikeLen = p.radius * 5.6;
-              ctx.strokeStyle = `rgba(${rgb}, ${alpha * 0.32})`;
+              ctx.strokeStyle = `rgba(${rgb}, ${alpha * 0.3})`;
               ctx.lineWidth = 0.55;
               ctx.beginPath();
               ctx.moveTo(drawX - spikeLen, drawY);
@@ -404,9 +404,9 @@ export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseB
           className="absolute inset-0 transition-all duration-1000 ease-out"
           style={{
             background: `
-              radial-gradient(660px circle at ${auraOrigin}, rgba(59, 130, 246, 0.11), rgba(99, 102, 241, 0.045) 42%, transparent 74%),
-              radial-gradient(840px circle at 18% 82%, rgba(139, 92, 246, 0.065), transparent 65%),
-              linear-gradient(128deg, transparent 22%, rgba(30, 58, 138, 0.07) 48%, rgba(14, 116, 144, 0.045) 56%, transparent 78%)
+              radial-gradient(720px circle at ${auraOrigin}, rgba(99, 102, 241, 0.08), rgba(56, 189, 248, 0.03) 42%, transparent 74%),
+              radial-gradient(840px circle at 18% 82%, rgba(139, 92, 246, 0.045), transparent 65%),
+              #09090B
             `,
           }}
         />
@@ -415,9 +415,9 @@ export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseB
           className="absolute inset-0 transition-all duration-1000 ease-out"
           style={{
             background: `
-              radial-gradient(460px circle at 86% 14%, rgba(253, 224, 71, 0.36) 0%, rgba(251, 191, 36, 0.14) 38%, rgba(245, 158, 11, 0.03) 68%, transparent 88%),
-              radial-gradient(620px circle at ${auraOrigin}, rgba(14, 165, 233, 0.075), rgba(245, 158, 11, 0.035) 48%, transparent 76%),
-              linear-gradient(180deg, #F4F7FC 0%, #FFFDF8 52%, #F6F9FD 100%)
+              radial-gradient(460px circle at 88% 12%, rgba(253, 224, 71, 0.24) 0%, rgba(251, 191, 36, 0.08) 40%, transparent 78%),
+              radial-gradient(660px circle at ${auraOrigin}, rgba(79, 70, 229, 0.045), rgba(14, 165, 233, 0.025) 48%, transparent 78%),
+              linear-gradient(180deg, #FAFAFC 0%, #F4F5F8 58%, #FAFAFB 100%)
             `,
           }}
         />

@@ -15,6 +15,8 @@ import {
 
 interface MemoriesSolarSystemProps {
   onExit: () => void;
+  theme: 'dark' | 'light';
+  onToggleTheme?: () => void;
 }
 
 const RADAR_COLORS: Record<PlanetId, string> = {
@@ -124,7 +126,12 @@ interface FlightAnimState {
   targetIdx: number;
 }
 
-export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
+export function MemoriesSolarSystem({
+  onExit,
+  theme,
+  onToggleTheme,
+}: MemoriesSolarSystemProps) {
+  const isLight = theme === 'light';
   const camPoseRef = useRef<CameraPose>(getInitialPose());
   const velocityRef = useRef<number>(0);
   const pointerTiltRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -430,7 +437,9 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
   return (
     <div
       onWheel={handleWheel}
-      className="fixed inset-0 z-30 overflow-hidden bg-[#04070E] select-none"
+      className={`fixed inset-0 z-30 overflow-hidden select-none ${
+        isLight ? 'bg-[#EDF5FE]' : 'bg-[#09090B]'
+      }`}
     >
       {/* Native Browser WebGL2 3D Orbital Camera, Planets & Skybox */}
       <SolarWebGLCanvas
@@ -443,21 +452,34 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
         onPointerMoveCanvas={handlePointerMoveCanvas}
         onClickCanvas={handleClickCanvas}
         cursorPointer={hoveredPlanet !== null}
+        theme={theme}
       />
 
       {/* Interactive Hovered Planet Identification Tag */}
       {hoveredPlanet && hoveredPlanet.milestone.id !== dockedId && (
         <div
-          className="pointer-events-none fixed z-30 -translate-x-1/2 -translate-y-full rounded-md border border-sky-400/45 bg-[#070B14]/85 px-2.5 py-1 text-center backdrop-blur-md shadow-lg"
+          className={`pointer-events-none fixed z-30 -translate-x-1/2 -translate-y-full rounded-md px-2.5 py-1 text-center backdrop-blur-md shadow-lg border ${
+            isLight
+              ? 'border-indigo-300 bg-white/92 text-zinc-900'
+              : 'border-indigo-400/40 bg-[#0B0C10]/88 text-zinc-100'
+          }`}
           style={{
             left: Math.min(Math.max(90, hoveredPlanet.screenX), (typeof window !== 'undefined' ? window.innerWidth : 1200) - 90),
             top: Math.max(76, hoveredPlanet.screenY - Math.max(24, hoveredPlanet.screenR * 1.18)),
           }}
         >
-          <div className="font-mono text-[10px] uppercase tracking-wider text-sky-300">
+          <div
+            className={`font-mono text-[10px] uppercase tracking-wider ${
+              isLight ? 'text-indigo-600' : 'text-sky-300'
+            }`}
+          >
             {String(hoveredPlanet.milestone.order).padStart(2, '0')} · {hoveredPlanet.milestone.name}
           </div>
-          <div className="font-body text-[11px] font-medium text-slate-100 whitespace-nowrap">
+          <div
+            className={`font-body text-[11px] font-medium whitespace-nowrap ${
+              isLight ? 'text-zinc-900' : 'text-zinc-100'
+            }`}
+          >
             {hoveredPlanet.milestone.subtitle}
           </div>
         </div>
@@ -470,29 +492,59 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
         direction={flightDir}
         botStatus={botStatusText}
         telemetryRef={shipTelemetryRef}
+        theme={theme}
       />
 
       {/* Top Navigation & Telemetry Bar */}
       <header className="relative z-30 max-w-7xl mx-auto px-gutter-md md:px-gutter-xl pt-4 flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={onExit}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-slate-950/75 backdrop-blur-md border border-slate-700/80 hover:border-sky-400 text-slate-100 hover:text-sky-300 font-mono text-label-sm uppercase tracking-wider transition-colors cursor-pointer"
-        >
-          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-            home
-          </span>
-          <span>Go Home</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onExit}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-md backdrop-blur-md border font-mono text-label-sm uppercase tracking-wider transition-colors cursor-pointer ${
+              isLight
+                ? 'bg-white/88 border-zinc-200 hover:border-indigo-400 text-zinc-900 hover:text-indigo-600 shadow-xs'
+                : 'bg-[#0B0C10]/80 border-white/15 hover:border-sky-400 text-zinc-100 hover:text-sky-300'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              home
+            </span>
+            <span>Go Home</span>
+          </button>
 
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 px-3.5 py-1.5 rounded-full bg-slate-950/75 backdrop-blur-md border border-slate-800 font-mono text-[11px] text-slate-200 tabular-nums">
-          <span className="text-sky-400 font-semibold">
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={`Switch to ${isLight ? 'dark cosmos' : 'daylight sun'} theme`}
+              className={`w-9 h-9 rounded-md backdrop-blur-md border flex items-center justify-center transition-colors cursor-pointer ${
+                isLight
+                  ? 'bg-white/88 border-zinc-200 hover:border-indigo-400 text-zinc-700 hover:text-indigo-600 shadow-xs'
+                  : 'bg-[#0B0C10]/80 border-white/15 hover:border-sky-400 text-zinc-200 hover:text-sky-300'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                {isLight ? 'dark_mode' : 'light_mode'}
+              </span>
+            </button>
+          )}
+        </div>
+
+        <div
+          className={`flex flex-wrap items-center gap-2 sm:gap-3 px-3.5 py-1.5 rounded-full backdrop-blur-md border font-mono text-[11px] tabular-nums ${
+            isLight
+              ? 'bg-white/88 border-zinc-200 text-zinc-700 shadow-xs'
+              : 'bg-[#0B0C10]/80 border-white/10 text-zinc-200'
+          }`}
+        >
+          <span className={`font-semibold ${isLight ? 'text-indigo-600' : 'text-sky-400'}`}>
             OVERVIEW {exploredIds.length}/{SOLAR_MILESTONES.length}
           </span>
-          <span className="text-slate-600">|</span>
+          <span className={isLight ? 'text-zinc-300' : 'text-zinc-600'}>|</span>
           <span>{distanceDisplay}</span>
-          <span className="hidden sm:inline text-slate-600">|</span>
-          <span className="hidden sm:inline text-cyan-300">
+          <span className={`hidden sm:inline ${isLight ? 'text-zinc-300' : 'text-zinc-600'}`}>|</span>
+          <span className={`hidden sm:inline ${isLight ? 'text-sky-700' : 'text-sky-300'}`}>
             {speedDisplay > 0 ? `${speedDisplay.toLocaleString()} KM/H` : 'ORBIT LOCK'}
           </span>
         </div>
@@ -506,22 +558,37 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.25 }}
-            className="fixed left-4 sm:left-8 bottom-32 sm:bottom-28 z-20 max-w-xs sm:max-w-sm rounded-xl bg-[#060B14]/72 backdrop-blur-md border border-sky-400/35 px-4 py-3 flex flex-col gap-2 shadow-xl"
+            className={`fixed left-4 sm:left-8 bottom-32 sm:bottom-28 z-20 max-w-xs sm:max-w-sm rounded-xl backdrop-blur-md border px-4 py-3 flex flex-col gap-2 shadow-xl ${
+              isLight
+                ? 'bg-white/88 border-zinc-200 text-zinc-900'
+                : 'bg-[#0B0C10]/78 border-indigo-400/30 text-zinc-100'
+            }`}
           >
             <div className="flex items-center justify-between gap-3">
-              <span className="font-mono text-[10px] text-sky-300 uppercase tracking-wider">
+              <span
+                className={`font-mono text-[10px] uppercase tracking-wider font-medium ${
+                  isLight ? 'text-indigo-600' : 'text-sky-300'
+                }`}
+              >
                 SOLAR OVERVIEW // 9 PLANETS
               </span>
             </div>
-            <p className="font-body text-[13px] text-slate-200 leading-snug">
-              Select a planet or move via <span className="font-mono text-sky-300">W / S</span> or{' '}
-              <span className="font-mono text-sky-300">Arrows</span> to explore the overview.
+            <p className={`font-body text-[13px] leading-snug ${isLight ? 'text-zinc-600' : 'text-zinc-200'}`}>
+              Select a planet or move via{' '}
+              <span className={`font-mono font-medium ${isLight ? 'text-indigo-600' : 'text-sky-300'}`}>
+                W / S
+              </span>{' '}
+              or{' '}
+              <span className={`font-mono font-medium ${isLight ? 'text-indigo-600' : 'text-sky-300'}`}>
+                Arrows
+              </span>{' '}
+              to explore the overview.
             </p>
             <div className="flex items-center gap-2 pt-0.5">
               <button
                 type="button"
                 onClick={() => flyToStep(0)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-mono text-[11px] uppercase tracking-wider transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-700 dark:hover:bg-indigo-500 text-white font-mono text-[11px] uppercase tracking-wider transition-colors cursor-pointer"
               >
                 <span>Start at Mercury →</span>
               </button>
@@ -547,35 +614,77 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: -10 }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed left-4 right-4 sm:right-auto sm:left-8 md:left-10 bottom-32 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-30 w-auto sm:w-[365px] md:w-[395px] max-h-[42vh] sm:max-h-[68vh] overflow-y-auto rounded-xl bg-[#050912]/62 backdrop-blur-md border border-sky-300/30 p-4 sm:p-5 shadow-[0_20px_50px_-14px_rgba(0,0,0,0.8)] flex flex-col gap-3"
+            className={`fixed left-4 right-4 sm:right-auto sm:left-8 md:left-10 bottom-32 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-30 w-auto sm:w-[365px] md:w-[395px] max-h-[42vh] sm:max-h-[68vh] overflow-y-auto rounded-xl backdrop-blur-md border p-4 sm:p-5 flex flex-col gap-3 ${
+              isLight
+                ? 'bg-white/90 border-zinc-200 text-zinc-900 shadow-[0_20px_50px_-14px_rgba(9,9,11,0.16)]'
+                : 'bg-[#0B0C10]/76 border-white/15 text-zinc-100 shadow-[0_20px_50px_-14px_rgba(0,0,0,0.82)]'
+            }`}
           >
-            <div className="flex items-start justify-between gap-2 border-b border-white/15 pb-2.5">
+            <div
+              className={`flex items-start justify-between gap-2 border-b pb-2.5 ${
+                isLight ? 'border-zinc-200' : 'border-white/15'
+              }`}
+            >
               <div className="flex flex-col gap-0.5">
-                <span className="font-mono text-[11px] text-sky-300 uppercase tracking-wider">
+                <span
+                  className={`font-mono text-[11px] uppercase tracking-wider font-medium ${
+                    isLight ? 'text-indigo-600' : 'text-sky-300'
+                  }`}
+                >
                   {arrivedMilestone.category} · {arrivedMilestone.period}
                 </span>
-                <h2 className="font-headline text-headline-sm text-white drop-shadow-xs">
+                <h2
+                  className={`font-headline text-headline-sm ${
+                    isLight ? 'text-zinc-950' : 'text-white'
+                  }`}
+                >
                   {arrivedMilestone.name} — {arrivedMilestone.subtitle}
                 </h2>
               </div>
-              <span className="font-mono text-[11px] text-cyan-200 bg-sky-500/20 border border-sky-400/30 px-2 py-0.5 rounded shrink-0">
+              <span
+                className={`font-mono text-[11px] px-2 py-0.5 rounded shrink-0 border ${
+                  isLight
+                    ? 'text-indigo-700 bg-indigo-50 border-indigo-200'
+                    : 'text-sky-200 bg-sky-500/15 border-sky-400/30'
+                }`}
+              >
                 {arrivedMilestone.distanceLabel}
               </span>
             </div>
 
             {arrivedMilestone.isConnectHub && (
-              <div className="rounded-lg bg-slate-950/60 border border-sky-400/35 p-3.5 flex flex-col gap-3">
+              <div
+                className={`rounded-lg border p-3.5 flex flex-col gap-3 ${
+                  isLight
+                    ? 'bg-zinc-50 border-zinc-200'
+                    : 'bg-white/[0.04] border-white/10'
+                }`}
+              >
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-full bg-gradient-to-br from-blue-500/40 to-cyan-400/25 border border-sky-300/50 flex items-center justify-center shrink-0">
-                    <span className="font-mono text-title-md text-sky-200 font-semibold">
+                  <div
+                    className={`w-11 h-11 rounded-full border flex items-center justify-center shrink-0 ${
+                      isLight
+                        ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
+                        : 'bg-indigo-500/20 border-sky-300/40 text-sky-200'
+                    }`}
+                  >
+                    <span className="font-mono text-title-md font-semibold">
                       {ENGINEER_PROFILE.monogram}
                     </span>
                   </div>
                   <div className="min-w-0 flex flex-col gap-0.5">
-                    <span className="font-title text-[14px] font-semibold text-white truncate">
+                    <span
+                      className={`font-title text-[14px] font-semibold truncate ${
+                        isLight ? 'text-zinc-950' : 'text-white'
+                      }`}
+                    >
                       {ENGINEER_PROFILE.name}
                     </span>
-                    <span className="font-mono text-[11px] text-slate-300 truncate">
+                    <span
+                      className={`font-mono text-[11px] truncate ${
+                        isLight ? 'text-zinc-600' : 'text-zinc-300'
+                      }`}
+                    >
                       {ENGINEER_PROFILE.location}
                     </span>
                   </div>
@@ -584,7 +693,7 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
                 <div className="grid grid-cols-2 gap-2">
                   <a
                     href={`mailto:${ENGINEER_PROFILE.email}`}
-                    className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md bg-blue-600/85 hover:bg-blue-500 text-white font-mono text-[11px] uppercase tracking-wider transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-mono text-[11px] uppercase tracking-wider transition-colors"
                   >
                     <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
                       mail
@@ -595,7 +704,11 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
                     href={ENGINEER_PROFILE.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-sky-200 font-mono text-[11px] uppercase tracking-wider transition-colors"
+                    className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md border font-mono text-[11px] uppercase tracking-wider transition-colors ${
+                      isLight
+                        ? 'bg-white hover:bg-zinc-100 border-zinc-200 text-zinc-800'
+                        : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/15 text-sky-200'
+                    }`}
                   >
                     <span>GitHub</span>
                     <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
@@ -606,7 +719,11 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
                     href={ENGINEER_PROFILE.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-sky-200 font-mono text-[11px] uppercase tracking-wider transition-colors"
+                    className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md border font-mono text-[11px] uppercase tracking-wider transition-colors ${
+                      isLight
+                        ? 'bg-white hover:bg-zinc-100 border-zinc-200 text-zinc-800'
+                        : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/15 text-sky-200'
+                    }`}
                   >
                     <span>LinkedIn</span>
                     <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
@@ -617,7 +734,11 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
                     href={ENGINEER_PROFILE.leetcodeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-sky-200 font-mono text-[11px] uppercase tracking-wider transition-colors"
+                    className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md border font-mono text-[11px] uppercase tracking-wider transition-colors ${
+                      isLight
+                        ? 'bg-white hover:bg-zinc-100 border-zinc-200 text-zinc-800'
+                        : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/15 text-sky-200'
+                    }`}
                   >
                     <span>LeetCode</span>
                     <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
@@ -629,21 +750,31 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
             )}
 
             {arrivedMilestone.isEndingSlide && (
-              <div className="rounded-lg bg-gradient-to-r from-blue-600/20 to-indigo-600/20 border border-sky-400/35 p-3 flex items-center justify-between gap-3">
-                <span className="font-body text-[13px] text-sky-100">
+              <div
+                className={`rounded-lg border p-3 flex items-center justify-between gap-3 ${
+                  isLight
+                    ? 'bg-indigo-50/90 border-indigo-200 text-indigo-950'
+                    : 'bg-indigo-600/20 border-sky-400/35 text-sky-100'
+                }`}
+              >
+                <span className="font-body text-[13px]">
                   Ready to return to the main portfolio? 🚀
                 </span>
                 <button
                   type="button"
                   onClick={onExit}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-mono text-[11px] uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-mono text-[11px] uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
                 >
                   <span>Go Home</span>
                 </button>
               </div>
             )}
 
-            <p className="font-body text-[14px] text-slate-100 leading-relaxed drop-shadow-xs">
+            <p
+              className={`font-body text-[14px] leading-relaxed ${
+                isLight ? 'text-zinc-700' : 'text-zinc-100'
+              }`}
+            >
               {arrivedMilestone.description}
             </p>
 
@@ -651,9 +782,16 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
               {arrivedMilestone.highlights.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-2 font-body text-[13px] text-slate-100/95"
+                  className={`flex items-start gap-2 font-body text-[13px] ${
+                    isLight ? 'text-zinc-700' : 'text-zinc-200'
+                  }`}
                 >
-                  <span className="font-mono text-sky-300 mt-0.5 select-none" aria-hidden="true">
+                  <span
+                    className={`font-mono mt-0.5 select-none ${
+                      isLight ? 'text-indigo-600' : 'text-sky-300'
+                    }`}
+                    aria-hidden="true"
+                  >
                     &gt;
                   </span>
                   <span>{item}</span>
@@ -665,7 +803,11 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
               {arrivedMilestone.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="px-2 py-0.5 rounded bg-slate-950/60 border border-white/15 font-mono text-[11px] text-sky-200"
+                  className={`px-2 py-0.5 rounded border font-mono text-[11px] ${
+                    isLight
+                      ? 'bg-zinc-100 border-zinc-200 text-zinc-700'
+                      : 'bg-white/[0.05] border-white/10 text-sky-200'
+                  }`}
                 >
                   {tag}
                 </span>
@@ -676,7 +818,13 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
       </AnimatePresence>
 
       {/* Bottom Planet Radar Strip & Step Navigation Controls */}
-      <footer className="fixed bottom-0 left-0 right-0 z-30 bg-gradient-to-t from-[#04070E] via-[#04070E]/92 to-transparent px-gutter-md md:px-gutter-xl pb-4 pt-6">
+      <footer
+        className={`fixed bottom-0 left-0 right-0 z-30 bg-gradient-to-t px-gutter-md md:px-gutter-xl pb-4 pt-6 ${
+          isLight
+            ? 'from-white/95 via-white/80 to-transparent'
+            : 'from-[#09090B] via-[#09090B]/90 to-transparent'
+        }`}
+      >
         <div className="max-w-7xl mx-auto flex flex-col gap-2.5">
           {/* Direct Clickable Overview + 9-Planet Radar Bar */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -685,8 +833,12 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
               onClick={() => flyToStep(-1)}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border font-mono text-[11px] uppercase tracking-wider whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 targetIndex === -1
-                  ? 'bg-sky-500/25 border-sky-400 text-white shadow-[0_0_12px_rgba(56,189,248,0.3)]'
-                  : 'bg-slate-950/75 border-slate-800 text-slate-400 hover:text-slate-100 hover:border-slate-600'
+                  ? isLight
+                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+                    : 'bg-indigo-500/25 border-indigo-400 text-white shadow-[0_0_12px_rgba(129,140,248,0.3)]'
+                  : isLight
+                    ? 'bg-white/90 border-zinc-200 text-zinc-600 hover:text-zinc-950 hover:border-zinc-400'
+                    : 'bg-[#111216]/85 border-white/10 text-zinc-400 hover:text-zinc-100 hover:border-white/25'
               }`}
             >
               <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
@@ -703,10 +855,16 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
                   onClick={() => flyToStep(idx)}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border font-mono text-[11px] uppercase tracking-wider whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     active
-                      ? 'bg-sky-500/25 border-sky-400 text-white shadow-[0_0_12px_rgba(56,189,248,0.3)]'
+                      ? isLight
+                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+                        : 'bg-sky-500/25 border-sky-400 text-white shadow-[0_0_12px_rgba(56,189,248,0.3)]'
                       : visited
-                        ? 'bg-slate-900/80 border-sky-500/40 text-sky-200'
-                        : 'bg-slate-950/75 border-slate-800 text-slate-400 hover:text-slate-100 hover:border-slate-600'
+                        ? isLight
+                          ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
+                          : 'bg-[#161923]/85 border-sky-500/40 text-sky-200'
+                        : isLight
+                          ? 'bg-white/90 border-zinc-200 text-zinc-600 hover:text-zinc-950 hover:border-zinc-400'
+                          : 'bg-[#111216]/85 border-white/10 text-zinc-400 hover:text-zinc-100 hover:border-white/25'
                   }`}
                 >
                   <span
@@ -724,7 +882,11 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
               type="button"
               disabled={targetIndex <= -1}
               onClick={() => flyToStep(targetIndex - 1)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md bg-slate-900/90 border border-slate-700 text-slate-100 font-mono text-[12px] uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed hover:border-sky-400 transition-colors cursor-pointer"
+              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md border font-mono text-[12px] uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer ${
+                isLight
+                  ? 'bg-white border-zinc-200 text-zinc-900 hover:border-indigo-400'
+                  : 'bg-[#111216]/90 border-white/15 text-zinc-100 hover:border-sky-400'
+              }`}
             >
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                 arrow_back
@@ -732,7 +894,11 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
               <span>Back</span>
             </button>
 
-            <span className="hidden md:inline font-mono text-[11px] text-slate-400">
+            <span
+              className={`hidden md:inline font-mono text-[11px] ${
+                isLight ? 'text-zinc-600' : 'text-zinc-400'
+              }`}
+            >
               Select a planet or move via W / S or Arrows · Scroll to step · ESC to Go Home
             </span>
 
@@ -740,7 +906,7 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
               type="button"
               disabled={targetIndex >= SOLAR_MILESTONES.length - 1}
               onClick={() => flyToStep(targetIndex + 1)}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-md bg-blue-600 hover:bg-blue-500 active:bg-sky-500 text-white font-mono text-[12px] font-semibold uppercase tracking-wider shadow-[0_0_20px_rgba(59,130,246,0.45)] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-md bg-indigo-600 hover:bg-indigo-700 dark:hover:bg-indigo-500 text-white font-mono text-[12px] font-semibold uppercase tracking-wider shadow-md disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
             >
               <span>Forward</span>
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
