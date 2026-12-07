@@ -126,7 +126,7 @@ export const SolarCockpitCrew: React.FC<SolarCockpitCrewProps> = ({
 
   return (
     <motion.div
-      className="pointer-events-none fixed right-1 sm:right-3 md:right-6 bottom-12 sm:bottom-5 z-20 w-[230px] sm:w-[325px] md:w-[400px] lg:w-[450px] select-none"
+      className="pointer-events-none fixed right-2 top-[62px] sm:top-auto sm:right-3 md:right-6 sm:bottom-5 z-20 w-[144px] sm:w-[325px] md:w-[400px] lg:w-[450px] select-none"
       initial={{ opacity: 0, x: 40, y: 20 }}
       animate={{ opacity: 1, x: 0, y: 0 }}
       transition={{ duration: 0.55, ease: 'easeOut' }}
@@ -200,23 +200,25 @@ export const SolarCockpitCrew: React.FC<SolarCockpitCrewProps> = ({
           }`}
         />
 
-        <div className="relative z-30 mt-1 flex justify-end pr-2 sm:pr-4">
+        <div className="relative z-30 mt-1 flex justify-end pr-0.5 sm:pr-4 max-w-full">
           <div
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-mono tracking-wide backdrop-blur-md border ${
+            className={`inline-flex items-center gap-1.5 max-w-full min-w-0 rounded-full px-2 sm:px-2.5 py-0.5 text-[9.5px] sm:text-[10px] font-mono tracking-wide backdrop-blur-md border ${
               isLight
                 ? 'border-zinc-200 bg-white/88 text-zinc-700 shadow-xs'
                 : 'border-white/15 bg-[#09090B]/82 text-zinc-300'
             }`}
           >
             <span
-              className={`h-1.5 w-1.5 rounded-full ${
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                 isFlying
                   ? 'animate-pulse bg-indigo-500 dark:bg-sky-400'
                   : 'bg-emerald-500 dark:bg-emerald-400'
               }`}
             />
             <span
-              className={`max-w-[235px] truncate ${isLight ? 'text-zinc-900' : 'text-zinc-100'}`}
+              className={`min-w-0 max-w-[120px] sm:max-w-[235px] truncate ${
+                isLight ? 'text-zinc-900' : 'text-zinc-100'
+              }`}
             >
               {botStatus}
             </span>

@@ -25,7 +25,7 @@ export function SkillsSection() {
           {SKILL_DOMAINS.map((domain) => (
             <div
               key={domain.id}
-              className="h-full rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-5 blue-card-hover"
+              className="h-full min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-5 blue-card-hover"
             >
               <div className="flex flex-col gap-3">
                 <div className="flex items-start gap-3.5">
@@ -72,7 +72,7 @@ export function SkillsSection() {
         </div>
 
         {/* Concise Technical Reference Table */}
-        <div className="rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] overflow-hidden">
+        <div className="min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>

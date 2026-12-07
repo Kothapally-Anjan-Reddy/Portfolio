@@ -26,7 +26,7 @@ export function MemoriesEntrySection({ onEnterMemories }: MemoriesEntrySectionPr
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
-            <div className="lg:col-span-7 flex flex-col items-start gap-gutter-md">
+            <div className="lg:col-span-7 min-w-0 flex flex-col items-start gap-gutter-md">
               <span className="font-mono text-label-sm text-indigo-600 dark:text-sky-400 uppercase tracking-wider">
                 Overview
               </span>
@@ -69,7 +69,7 @@ export function MemoriesEntrySection({ onEnterMemories }: MemoriesEntrySectionPr
             </div>
 
             {/* Overview Preview Console Card */}
-            <div className="lg:col-span-5 flex items-center justify-center relative py-4">
+            <div className="lg:col-span-5 min-w-0 flex items-center justify-center relative py-4">
               <div className="w-full max-w-sm rounded-xl bg-zinc-50 dark:bg-[#14161D] text-zinc-950 dark:text-white hud-frame border border-zinc-200 dark:border-white/10 p-5 flex flex-col gap-4 shadow-[0_14px_34px_-12px_rgba(9,9,11,0.1)] dark:shadow-[0_0_48px_-14px_rgba(99,102,241,0.3)]">
                 <div className="flex items-center justify-between border-b border-zinc-200 dark:border-white/10 pb-2.5">
                   <span className="font-mono text-[11px] text-indigo-600 dark:text-sky-400 uppercase tracking-wider font-medium">

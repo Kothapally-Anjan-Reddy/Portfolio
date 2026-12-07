@@ -39,7 +39,7 @@ export function HeroSection({
   return (
     <section
       id="home"
-      className="relative w-full max-w-7xl mx-auto px-gutter-md md:px-gutter-xl pt-10 pb-16 lg:pt-14 lg:pb-20 flex flex-col justify-between"
+      className="relative w-full max-w-7xl mx-auto px-4 sm:px-gutter-md md:px-gutter-xl pt-6 pb-12 sm:pt-10 sm:pb-16 lg:pt-14 lg:pb-20 flex flex-col justify-between overflow-x-clip"
     >
       {/* Initial Entry Rocket Launch Flight */}
       {introLaunching && (
@@ -68,13 +68,13 @@ export function HeroSection({
         >
           <span
             role="status"
-            className="inline-flex items-center gap-gutter-sm px-3.5 py-1.5 rounded-md glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] text-zinc-800 dark:text-zinc-200 font-mono text-label-sm tracking-wider uppercase"
+            className="inline-flex items-center gap-gutter-sm px-3 py-1.5 rounded-md glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] text-zinc-800 dark:text-zinc-200 font-mono text-[10.5px] sm:text-label-sm tracking-wider uppercase max-w-full"
           >
-            <span className="relative flex h-2 w-2" aria-hidden="true">
+            <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-65" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
             </span>
-            <span>{ENGINEER_PROFILE.availability} · CGPA 8.99</span>
+            <span className="truncate">{ENGINEER_PROFILE.availability} · CGPA 8.99</span>
           </span>
 
           <h1 className="font-display text-display-lg-mobile md:text-display-lg text-zinc-950 dark:text-white text-balance">
@@ -95,28 +95,28 @@ export function HeroSection({
           </p>
 
           {/* Compact Architectural Metric Strip (Vercel / Linear Crisp Metric Strip) */}
-          <div className="w-full max-w-xl grid grid-cols-3 divide-x divide-zinc-200 dark:divide-white/[0.08] rounded-lg glass-card border border-zinc-200 dark:border-white/[0.08] py-2.5 px-2">
-            <div className="px-3 flex flex-col">
-              <span className="font-mono text-title-md text-zinc-950 dark:text-sky-300 tabular-nums">
+          <div className="w-full max-w-xl grid grid-cols-3 divide-x divide-zinc-200 dark:divide-white/[0.08] rounded-lg glass-card border border-zinc-200 dark:border-white/[0.08] py-2 sm:py-2.5 px-1 sm:px-2">
+            <div className="px-2 sm:px-3 flex flex-col min-w-0">
+              <span className="font-mono text-[13px] sm:text-title-md text-zinc-950 dark:text-sky-300 tabular-nums truncate">
                 8.99 / 10
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
                 B.Tech CGPA
               </span>
             </div>
-            <div className="px-3 flex flex-col">
-              <span className="font-mono text-title-md text-indigo-600 dark:text-indigo-300 tabular-nums">
+            <div className="px-2 sm:px-3 flex flex-col min-w-0">
+              <span className="font-mono text-[13px] sm:text-title-md text-indigo-600 dark:text-indigo-300 tabular-nums truncate">
                 250+ DSA
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
                 15+ Contests
               </span>
             </div>
-            <div className="px-3 flex flex-col">
-              <span className="font-mono text-title-md text-sky-700 dark:text-emerald-300 tabular-nums">
+            <div className="px-2 sm:px-3 flex flex-col min-w-0">
+              <span className="font-mono text-[13px] sm:text-title-md text-sky-700 dark:text-emerald-300 tabular-nums truncate">
                 Top 350+
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
                 IIIT-D Ideathon
               </span>
             </div>

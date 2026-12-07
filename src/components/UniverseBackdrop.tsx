@@ -174,6 +174,30 @@ export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseB
       targetOffsetY = (e.clientY / Math.max(height, 1) - 0.5) * 14;
     };
 
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 0) return;
+      const t = e.touches[0];
+      const target = e.target as HTMLElement | null;
+      pointerOutsideCard = !target?.closest('.glass-card, button, a, input, table');
+      lastClientX = t.clientX;
+      lastClientY = t.clientY;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 0) return;
+      const t = e.touches[0];
+      if (lastClientX >= 0 && pointerOutsideCard) {
+        const dx = t.clientX - lastClientX;
+        const dy = t.clientY - lastClientY;
+        pointerDeltaX = Math.max(-24, Math.min(24, pointerDeltaX + dx * 0.16));
+        pointerDeltaY = Math.max(-24, Math.min(24, pointerDeltaY + dy * 0.16));
+      }
+      lastClientX = t.clientX;
+      lastClientY = t.clientY;
+      targetOffsetX = (t.clientX / Math.max(width, 1) - 0.5) * 14;
+      targetOffsetY = (t.clientY / Math.max(height, 1) - 0.5) * 14;
+    };
+
     const handlePointerLeave = () => {
       lastClientX = -999;
       lastClientY = -999;
@@ -223,8 +247,9 @@ export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseB
         const p = particles[i];
 
         if (!staticOnly) {
+          const gentleSwayX = Math.cos(elapsed * 0.15) * 0.03 * stepScale;
           p.y -= travelY * p.z + pointerDeltaY * p.z * 0.35;
-          p.x -= travelY * 0.03 * p.z + pointerDeltaX * p.z * 0.45;
+          p.x -= travelY * 0.03 * p.z + pointerDeltaX * p.z * 0.45 + gentleSwayX * p.z;
 
           if (p.y < -6) p.y = height + 6;
           if (p.y > height + 6) p.y = -6;
@@ -335,6 +360,9 @@ export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseB
     window.addEventListener('resize', resize);
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    window.addEventListener('touchend', handlePointerLeave);
     window.addEventListener('pointerleave', handlePointerLeave);
     document.addEventListener('visibilitychange', handleVisibility);
     motionQuery.addEventListener('change', handleMotionChange);
@@ -350,6 +378,9 @@ export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseB
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handlePointerLeave);
       window.removeEventListener('pointerleave', handlePointerLeave);
       document.removeEventListener('visibilitychange', handleVisibility);
       motionQuery.removeEventListener('change', handleMotionChange);

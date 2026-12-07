@@ -39,7 +39,7 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                 delay: idx * 0.06,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="group h-full rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-gutter-lg blue-card-hover"
+              className="group h-full min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-gutter-lg blue-card-hover"
             >
               <div className="flex flex-col gap-gutter-md">
                 <div className="flex items-center justify-between gap-gutter-md">
@@ -132,13 +132,13 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
         </div>
 
         {/* Scannable Specification Table */}
-        <div className="rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-zinc-200 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2 bg-zinc-100/75 dark:bg-[#14161D]">
+        <div className="min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] overflow-hidden">
+          <div className="px-4 sm:px-5 py-3.5 border-b border-zinc-200 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2 bg-zinc-100/75 dark:bg-[#14161D]">
             <span className="font-mono text-label-sm text-indigo-600 dark:text-sky-300 uppercase tracking-wider font-medium">
               Project &amp; Research Index Matrix
             </span>
             <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-              Click any row to inspect workflow architecture
+              Select any row to inspect workflow architecture
             </span>
           </div>
 

@@ -534,9 +534,9 @@ export function TerminalWorkspace({
                     if (historyCursor !== -1) setHistoryCursor(-1);
                   }}
                   onKeyDown={handleKeyDown}
-                  placeholder="type 'help' or use ↑ / ↓..."
+                  placeholder="type 'help' or tap a command..."
                   aria-label="Interactive portfolio terminal input"
-                  className="w-full bg-transparent text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none font-mono text-[13px] sm:text-mono-md pr-4"
+                  className="w-full bg-transparent text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none font-mono text-[16px] sm:text-mono-md pr-4"
                 />
                 {input.length === 0 && (
                   <span
@@ -573,7 +573,7 @@ export function TerminalWorkspace({
   return (
     <>
       {/* Fixed-Height Inline Hero Slot (Hero Column Ratio Stays Identical on Minimize/Maximize!) */}
-      <div className="lg:col-span-5 relative terminal-ambient p-1 rounded-xl min-w-0">
+      <div className="lg:col-span-5 relative terminal-ambient p-1 rounded-xl min-w-0 w-full max-w-full">
         <div className="hidden sm:flex items-center justify-between px-1 pb-2">
           <span className="font-mono text-label-sm text-zinc-500 dark:text-zinc-400">
             SHELL // ZSH
@@ -583,7 +583,7 @@ export function TerminalWorkspace({
           </span>
         </div>
 
-        <div className="h-[400px] sm:h-[420px] w-full">
+        <div className="h-[340px] sm:h-[420px] w-full max-w-full">
           {maximized ? (
             <div className="w-full h-full rounded-xl glass-card hud-frame border border-indigo-500/35 dark:border-sky-400/35 flex flex-col items-center justify-center p-6 text-center gap-3">
               <span className="font-mono text-label-sm text-indigo-600 dark:text-sky-300 uppercase tracking-wider">

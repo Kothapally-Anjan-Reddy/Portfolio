@@ -42,7 +42,7 @@ export function AboutSection({ onSelectCredential }: AboutSectionProps) {
         {/* Left: Scores & Telemetry Table | Right: Equal-Height Clickable Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
           {/* LEFT COLUMN */}
-          <div className="lg:col-span-5 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-4 blue-card-hover">
+          <div className="lg:col-span-5 min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-4 blue-card-hover">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[11px] text-sky-700 dark:text-sky-400 uppercase tracking-wider font-medium">
@@ -101,15 +101,15 @@ export function AboutSection({ onSelectCredential }: AboutSectionProps) {
           </div>
 
           {/* RIGHT COLUMN: Uniform 2x2 Clickable Experience & Certification Grid */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div className="lg:col-span-7 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             {EXPERIENCE_CREDENTIALS.map((item) => (
               <motion.button
                 key={item.id}
                 type="button"
                 whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.99 }}
+                whileTap={{ scale: 0.985 }}
                 onClick={() => onSelectCredential(item)}
-                className="group text-left h-full min-h-[192px] rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] hover:border-indigo-400 dark:hover:border-indigo-400/55 p-gutter-lg flex flex-col justify-between gap-3 blue-card-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className="group text-left h-full min-h-[192px] min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] hover:border-indigo-400 dark:hover:border-indigo-400/55 p-gutter-lg flex flex-col justify-between gap-3 blue-card-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               >
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">

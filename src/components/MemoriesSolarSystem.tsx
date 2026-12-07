@@ -347,6 +347,8 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [flyToStep, onExit]);
 
+  const touchSwipeRef = useRef<{ x: number; y: number; ignore: boolean } | null>(null);
+
   // Mouse wheel navigation: 1 scroll gesture = 1 planet step
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     const now = performance.now();
@@ -360,7 +362,46 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
     }
   };
 
-  // Front-most occlusion-aware mouse hit testing against live 3D projected circles
+  // Touch swipe & drag parallax for phones/tablets without a mouse
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const target = e.target as HTMLElement | null;
+    const ignore = Boolean(target?.closest('[data-explorer-scroll="true"]'));
+    touchSwipeRef.current = { x: t.clientX, y: t.clientY, ignore };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!touchSwipeRef.current || touchSwipeRef.current.ignore || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const nx = (t.clientX / Math.max(window.innerWidth, 1) - 0.5) * 0.055;
+    const ny = (0.5 - t.clientY / Math.max(window.innerHeight, 1)) * 0.042;
+    pointerTiltRef.current = { x: nx, y: ny };
+    shipTelemetryRef.current.tiltX = nx;
+    shipTelemetryRef.current.tiltY = ny;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchSwipeRef.current;
+    touchSwipeRef.current = null;
+    if (!start || start.ignore || e.changedTouches.length === 0) return;
+
+    const end = e.changedTouches[0];
+    const dx = end.clientX - start.x;
+    const dy = end.clientY - start.y;
+    const now = performance.now();
+    if (now - wheelCooldownRef.current < 360) return;
+
+    if (Math.abs(dx) > 44 && Math.abs(dx) >= Math.abs(dy)) {
+      wheelCooldownRef.current = now;
+      flyToStep(dx < 0 ? targetIndexRef.current + 1 : targetIndexRef.current - 1);
+    } else if (Math.abs(dy) > 48) {
+      wheelCooldownRef.current = now;
+      flyToStep(dy < 0 ? targetIndexRef.current + 1 : targetIndexRef.current - 1);
+    }
+  };
+
+  // Front-most occlusion-aware mouse/touch hit testing against live 3D projected circles
   const pickPlanetAtPointer = (
     clientX: number,
     clientY: number,
@@ -373,7 +414,7 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
     for (let i = list.length - 1; i >= 0; i--) {
       const p = list[i];
       const hasRings = p.milestone.id === 'saturn' || p.milestone.id === 'uranus';
-      const hitR = Math.max(18, p.screenR * (hasRings ? 1.55 : 1.12));
+      const hitR = Math.max(28, p.screenR * (hasRings ? 1.58 : 1.18));
       if (Math.hypot(cx - p.screenX, cy - p.screenY) <= hitR) {
         return p;
       }
@@ -424,13 +465,16 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
       ? `Cruising toward ${targetMilestone ? targetMilestone.subtitle : 'deep space'}...`
       : `Returning toward ${targetMilestone ? targetMilestone.subtitle : 'solar overview'}...`
     : !arrivedMilestone
-      ? 'Select a planet below or move via W / S or Arrows'
+      ? 'Tap a planet, swipe, or move via W / S'
       : `Orbit locked · ${arrivedMilestone.subtitle} (${arrivedMilestone.distanceLabel})`;
 
   return (
     <div
       onWheel={handleWheel}
-      className="fixed inset-0 z-30 overflow-hidden bg-[#09090B] select-none"
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      className="fixed inset-0 z-30 overflow-hidden bg-[#09090B] select-none touch-none"
     >
       {/* Native Browser WebGL2 3D Orbital Camera, Planets & Deep-Space Universe */}
       <SolarWebGLCanvas
@@ -516,9 +560,9 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
               </span>
             </div>
             <p className="font-body text-[13px] leading-snug text-zinc-200">
-              Select a planet below or move via{' '}
-              <span className="font-mono font-medium text-sky-300">W / S</span> or{' '}
-              <span className="font-mono font-medium text-sky-300">Arrows</span> to explore the overview.
+              Tap a planet below, swipe left/up, or use{' '}
+              <span className="font-mono font-medium text-sky-300">W / S</span> /{' '}
+              <span className="font-mono font-medium text-sky-300">Arrows</span>.
             </p>
             <div className="flex items-center gap-2 pt-0.5">
               <button
@@ -546,11 +590,12 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
         {!isFlying && arrivedMilestone && (
           <motion.article
             key={arrivedMilestone.id}
+            data-explorer-scroll="true"
             initial={{ opacity: 0, scale: 0.94, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: -10 }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed left-4 right-4 sm:right-auto sm:left-8 md:left-10 bottom-32 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-30 w-auto sm:w-[365px] md:w-[395px] max-h-[42vh] sm:max-h-[68vh] overflow-y-auto rounded-xl bg-[#0B0C10]/78 backdrop-blur-md border border-white/15 p-4 sm:p-5 text-zinc-100 shadow-[0_20px_50px_-14px_rgba(0,0,0,0.82)] flex flex-col gap-3"
+            className="fixed left-3 right-3 sm:right-auto sm:left-8 md:left-10 bottom-32 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-30 w-auto sm:w-[365px] md:w-[395px] max-h-[45vh] sm:max-h-[68vh] overflow-y-auto overscroll-contain touch-pan-y rounded-xl bg-[#0B0C10]/82 backdrop-blur-md border border-white/15 p-4 sm:p-5 text-zinc-100 shadow-[0_20px_50px_-14px_rgba(0,0,0,0.82)] flex flex-col gap-3"
           >
             <div className="flex items-start justify-between gap-2 border-b border-white/15 pb-2.5">
               <div className="flex flex-col gap-0.5">
@@ -682,7 +727,10 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
       <footer className="fixed bottom-0 left-0 right-0 z-30 bg-gradient-to-t from-[#09090B] via-[#09090B]/90 to-transparent px-gutter-md md:px-gutter-xl pb-4 pt-6">
         <div className="max-w-7xl mx-auto flex flex-col gap-2.5">
           {/* Direct Clickable Overview + 9-Planet Radar Bar */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <div
+            data-explorer-scroll="true"
+            className="flex items-center gap-1.5 overflow-x-auto touch-pan-x pb-1"
+          >
             <button
               type="button"
               onClick={() => flyToStep(-1)}
@@ -736,7 +784,7 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
             </button>
 
             <span className="hidden md:inline font-mono text-[11px] text-zinc-400">
-              Select a planet below or move via W / S or Arrows · Scroll to step · ESC to Go Home
+              Tap a planet · Swipe · W / S or Arrows · Scroll · ESC Home
             </span>
 
             <button

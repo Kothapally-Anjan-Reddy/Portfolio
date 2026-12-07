@@ -90,6 +90,21 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
               </div>
             </div>
 
+            {/* Mobile Native PDF Helper Strip */}
+            <div className="sm:hidden bg-indigo-50 dark:bg-indigo-500/10 border-b border-indigo-200 dark:border-indigo-400/25 px-4 py-2 flex items-center justify-between gap-2 text-[12px] shrink-0">
+              <span className="font-body text-zinc-700 dark:text-zinc-200">
+                Use Open / Download for full phone viewer:
+              </span>
+              <a
+                href={ENGINEER_PROFILE.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono font-semibold text-indigo-600 dark:text-sky-300 shrink-0"
+              >
+                Open ↗
+              </a>
+            </div>
+
             {/* Embedded Actual Resume PDF */}
             <div className="flex-1 min-h-0 bg-zinc-100 dark:bg-[#09090D] relative flex flex-col">
               <object

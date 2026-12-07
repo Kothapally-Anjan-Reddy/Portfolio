@@ -94,7 +94,7 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
         </div>
 
         {/* Direct Email & Resume Action Strip */}
-        <div className="rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 blue-card-hover">
+        <div className="min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 blue-card-hover">
           <div className="flex flex-col gap-1.5">
             <span className="font-mono text-label-sm text-indigo-600 dark:text-sky-400 uppercase tracking-wider">
               Direct Email · {ENGINEER_PROFILE.location}
@@ -149,7 +149,8 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
               target="_blank"
               rel="noopener noreferrer"
               whileHover={{ y: -3 }}
-              className="group rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-4 blue-card-hover"
+              whileTap={{ scale: 0.985 }}
+              className="group min-w-0 rounded-xl glass-card hud-frame border border-zinc-200 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-4 blue-card-hover"
             >
               <div className="flex items-start justify-between gap-3">
                 <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-indigo-50 dark:bg-white/[0.05] border border-indigo-200 dark:border-white/10 text-indigo-600 dark:text-sky-300 group-hover:border-indigo-400 shrink-0 transition-colors">
