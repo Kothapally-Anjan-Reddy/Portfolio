@@ -24,12 +24,21 @@ import { MemoriesSolarSystem } from './components/MemoriesSolarSystem';
 import type { CredentialCardItem, ProjectItem } from './data/portfolioData';
 
 const SECTION_IDS = ['home', 'projects', 'about', 'skills', 'journey', 'overview', 'contact'];
+const THEME_STORAGE_KEY = 'anjan-portfolio-theme';
 
 function isExplorerHash(hash: string): boolean {
   return hash === '#/overview' || hash === '#/memories';
 }
 
 export default function App() {
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      return saved === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
   const [activeSection, setActiveSection] = useState('home');
   const [viewMode, setViewMode] = useState<'portfolio' | 'memories'>(() =>
     isExplorerHash(window.location.hash) ? 'memories' : 'portfolio'
@@ -40,10 +49,34 @@ export default function App() {
   const [selectedCredential, setSelectedCredential] = useState<CredentialCardItem | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
 
-  // Prevents Navbar active pill from jumping across middle sections during long smooth scrolls
   const scrollLockRef = useRef<{ targetId: string; until: number } | null>(null);
   const savedScrollYRef = useRef<number>(0);
   const transitionTimersRef = useRef<number[]>([]);
+
+  // Synchronize Tailwind dark/light root class and browser chrome theme-color
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+      root.classList.remove('light');
+    } else {
+      root.classList.remove('dark');
+      root.classList.add('light');
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', theme === 'dark' ? '#050611' : '#F4F7FC');
+    }
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage access restrictions
+    }
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const clearTransitionTimers = useCallback(() => {
     for (const id of transitionTimersRef.current) {
@@ -77,7 +110,6 @@ export default function App() {
     };
   }, [smokePhase, clearTransitionTimers]);
 
-  // Prevent browser reload scroll-restoration glitches and keep top bar visible on load
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
@@ -87,7 +119,6 @@ export default function App() {
     }
   }, []);
 
-  // Lock body scroll when inside fullscreen Solar System Explorer
   useEffect(() => {
     if (viewMode === 'memories') {
       document.documentElement.style.overflow = 'hidden';
@@ -212,14 +243,15 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col relative overflow-x-clip bg-dark-background text-dark-on-background">
-        {/* Moving Parallax Universe & Hover Aura Across Entire Site */}
+      <div className="min-h-screen flex flex-col relative overflow-x-clip bg-[#F4F7FC] text-slate-900 dark:bg-dark-background dark:text-dark-on-background transition-colors duration-300">
+        {/* Moving Solar Day / Galaxy Night Backdrop */}
         <UniverseBackdrop
           activeSection={viewMode === 'memories' ? 'overview' : activeSection}
           isBoosting={smokePhase !== 'idle'}
+          theme={theme}
         />
 
-        {/* Subtle Architectural Grid Layer */}
+        {/* Architectural Grid Layer */}
         <div
           className="pointer-events-none fixed inset-0 workspace-grid z-0"
           aria-hidden="true"
@@ -236,6 +268,8 @@ export default function App() {
               activeSection={activeSection}
               onNavigateSection={handleNavigateSection}
               onOpenResume={() => setResumeOpen(true)}
+              theme={theme}
+              onToggleTheme={toggleTheme}
             />
 
             <main className="relative z-10 flex-1 flex flex-col pt-16">

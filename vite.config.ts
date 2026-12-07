@@ -5,26 +5,36 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const docsResumePath = path.resolve(import.meta.dirname, 'docs', 'Resume.pdf');
+
   return {
     base: './',
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Single source of truth: serve and bundle docs/Resume.pdf at /Resume.pdf
       {
-        name: 'copy-unbundled-src-assets',
-        apply: 'build',
+        name: 'serve-and-bundle-docs-resume',
+        configureServer(server) {
+          server.middlewares.use('/Resume.pdf', (_req, res, next) => {
+            if (!fs.existsSync(docsResumePath)) {
+              return next();
+            }
+            res.setHeader('Content-Type', 'application/pdf');
+            res.setHeader('Cache-Control', 'no-cache');
+            fs.createReadStream(docsResumePath).pipe(res);
+          });
+        },
         closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
+          if (error) return;
           const distDir = path.resolve(import.meta.dirname, 'dist');
-          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          if (fs.existsSync(distDir) && fs.existsSync(docsResumePath)) {
+            fs.copyFileSync(docsResumePath, path.resolve(distDir, 'Resume.pdf'));
           }
         },
       },
@@ -35,10 +45,7 @@ export default defineConfig(() => {
       },
     },
     server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };

@@ -25,7 +25,7 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
       subtitle: 'Code & Repositories',
       handle: 'github.com/Kothapally-Anjan-Reddy',
       url: ENGINEER_PROFILE.githubUrl,
-      accent: 'group-hover:text-sky-300',
+      accent: 'group-hover:text-sky-700 dark:group-hover:text-sky-300',
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path
@@ -41,7 +41,7 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
       subtitle: 'Professional Profile',
       handle: 'in/kothapally-anjan-reddy-715b2b2a2',
       url: ENGINEER_PROFILE.linkedinUrl,
-      accent: 'group-hover:text-blue-300',
+      accent: 'group-hover:text-sky-700 dark:group-hover:text-blue-300',
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
@@ -53,7 +53,7 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
       subtitle: '250+ DSA Problems',
       handle: 'leetcode.com/u/kKEHr8Sorj',
       url: ENGINEER_PROFILE.leetcodeUrl,
-      accent: 'group-hover:text-indigo-300',
+      accent: 'group-hover:text-amber-700 dark:group-hover:text-violet-300',
       icon: (
         <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
           code
@@ -65,18 +65,18 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
   return (
     <section
       id="contact"
-      className="w-full border-t border-white/[0.07] bg-[#05080F]/28"
+      className="w-full border-t border-slate-900/[0.08] dark:border-white/[0.07] bg-slate-900/[0.015] dark:bg-[#040612]/35"
     >
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-16 lg:py-20 flex flex-col gap-gutter-xl">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
           <div className="flex flex-col gap-gutter-xs">
-            <span className="font-mono text-label-sm text-sky-400 uppercase tracking-wider">
+            <span className="font-mono text-label-sm text-amber-700 dark:text-sky-400 uppercase tracking-wider">
               Contact
             </span>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-white text-balance">
+            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-slate-950 dark:text-white text-balance">
               Connect Directly
             </h2>
-            <p className="font-body text-body-lg text-dark-on-surface-variant max-w-prose">
+            <p className="font-body text-body-lg text-slate-600 dark:text-dark-on-surface-variant max-w-prose">
               Open to software engineering and AI/ML opportunities. Reach out directly via email
               or connect on the platforms below.
             </p>
@@ -84,7 +84,7 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
           <button
             type="button"
             onClick={onOpenResume}
-            className="inline-flex items-center gap-2 font-mono text-label-sm text-sky-400 hover:text-indigo-300 uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 font-mono text-label-sm text-sky-700 dark:text-sky-400 hover:text-amber-700 dark:hover:text-indigo-300 uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>View Resume</span>
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
@@ -94,12 +94,12 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
         </div>
 
         {/* Direct Email & Resume Action Strip */}
-        <div className="rounded-xl glass-card border border-white/[0.08] p-gutter-lg md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 blue-card-hover">
+        <div className="rounded-xl glass-card hud-frame border border-slate-900/10 dark:border-white/[0.08] p-gutter-lg md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 blue-card-hover">
           <div className="flex flex-col gap-1.5">
-            <span className="font-mono text-label-sm text-sky-400 uppercase tracking-wider">
+            <span className="font-mono text-label-sm text-amber-700 dark:text-sky-400 uppercase tracking-wider">
               Direct Email · {ENGINEER_PROFILE.location}
             </span>
-            <span className="font-mono text-headline-sm md:text-2xl text-white break-all">
+            <span className="font-mono text-headline-sm md:text-2xl text-slate-950 dark:text-white break-all">
               {ENGINEER_PROFILE.email}
             </span>
           </div>
@@ -107,7 +107,7 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
           <div className="flex flex-wrap items-center gap-gutter-sm">
             <a
               href={`mailto:${ENGINEER_PROFILE.email}`}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-label text-label-lg transition-all whitespace-nowrap shrink-0 shadow-[0_6px_22px_-6px_rgba(59,130,246,0.55)]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-slate-950 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white font-label text-label-lg transition-all whitespace-nowrap shrink-0"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 mail
@@ -119,7 +119,7 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
               type="button"
               whileTap={{ scale: 0.97 }}
               onClick={handleCopyEmail}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/[0.05] border border-white/10 text-white font-label text-label-lg hover:border-sky-400/60 hover:text-sky-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.05] border border-slate-900/15 dark:border-white/10 text-slate-900 dark:text-white font-label text-label-lg hover:border-amber-500/60 dark:hover:border-sky-400/60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 {copiedEmail ? 'check' : 'content_copy'}
@@ -130,7 +130,7 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
             <a
               href={ENGINEER_PROFILE.resumeUrl}
               download="Kothapally_Anjan_Reddy_Resume.pdf"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/[0.05] border border-white/10 text-dark-on-surface hover:border-sky-400/60 hover:text-sky-300 font-label text-label-lg transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.05] border border-slate-900/15 dark:border-white/10 text-slate-800 dark:text-dark-on-surface hover:border-amber-500/60 dark:hover:border-sky-400/60 font-label text-label-lg transition-colors whitespace-nowrap shrink-0"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 download
@@ -140,7 +140,7 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
           </div>
         </div>
 
-        {/* Direct New-Tab Connect Cards (GitHub, LinkedIn, LeetCode) */}
+        {/* Direct New-Tab Connect Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
           {socialProfiles.map((profile) => (
             <motion.a
@@ -149,13 +149,13 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
               target="_blank"
               rel="noopener noreferrer"
               whileHover={{ y: -3 }}
-              className="group rounded-xl glass-card border border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-4 blue-card-hover"
+              className="group rounded-xl glass-card hud-frame border border-slate-900/10 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-4 blue-card-hover"
             >
               <div className="flex items-start justify-between gap-3">
-                <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-white/[0.05] border border-white/10 text-sky-300 group-hover:border-sky-400/60 shrink-0 transition-colors">
+                <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-amber-500/10 dark:bg-white/[0.05] border border-amber-500/30 dark:border-white/10 text-amber-700 dark:text-sky-300 group-hover:border-sky-500/50 shrink-0 transition-colors">
                   {profile.icon}
                 </span>
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-sky-400 shrink-0">
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-sky-700 dark:text-sky-400 shrink-0">
                   <span>Connect Now</span>
                   <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
                     open_in_new
@@ -164,13 +164,13 @@ export function ContactSection({ onOpenResume }: ContactSectionProps) {
               </div>
 
               <div className="flex flex-col gap-0.5 min-w-0">
-                <span className={`font-title text-title-md text-white transition-colors ${profile.accent}`}>
+                <span className={`font-title text-title-md text-slate-950 dark:text-white transition-colors ${profile.accent}`}>
                   {profile.name} ·{' '}
-                  <span className="text-dark-on-surface-variant font-normal text-label-sm">
+                  <span className="text-slate-600 dark:text-dark-on-surface-variant font-normal text-label-sm">
                     {profile.subtitle}
                   </span>
                 </span>
-                <span className="font-mono text-[12px] text-dark-on-surface-variant truncate">
+                <span className="font-mono text-[12px] text-slate-500 dark:text-dark-on-surface-variant truncate">
                   {profile.handle}
                 </span>
               </div>

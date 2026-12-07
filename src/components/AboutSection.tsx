@@ -21,35 +21,35 @@ export function AboutSection({ onSelectCredential }: AboutSectionProps) {
   return (
     <section
       id="about"
-      className="w-full border-t border-white/[0.07] bg-transparent"
+      className="w-full border-t border-slate-900/[0.08] dark:border-white/[0.07] bg-transparent"
     >
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-16 lg:py-20 flex flex-col gap-gutter-xl">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
           <div className="flex flex-col gap-gutter-xs">
-            <span className="font-mono text-label-sm text-sky-400 uppercase tracking-wider">
+            <span className="font-mono text-label-sm text-amber-700 dark:text-sky-400 uppercase tracking-wider">
               Experience &amp; Certifications
             </span>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-white text-balance">
+            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-slate-950 dark:text-white text-balance">
               Achievements, Academics &amp; Coding Stats
             </h2>
           </div>
-          <span className="font-mono text-label-sm text-dark-on-surface-variant uppercase tracking-wider">
+          <span className="font-mono text-label-sm text-slate-500 dark:text-dark-on-surface-variant uppercase tracking-wider">
             {ENGINEER_PROFILE.location}
           </span>
         </div>
 
-        {/* Left: Academic Scores, Coding Metrics & Galaxy Telemetry Table | Right: Equal-Height Clickable Cards */}
+        {/* Left: Scores & Telemetry Table | Right: Equal-Height Clickable Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
-          {/* LEFT COLUMN: Numbers + Verified Standing Table */}
-          <div className="lg:col-span-5 rounded-xl glass-card hud-frame border border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-4 blue-card-hover">
+          {/* LEFT COLUMN */}
+          <div className="lg:col-span-5 rounded-xl glass-card hud-frame border border-slate-900/10 dark:border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-4 blue-card-hover">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[11px] text-sky-400 uppercase tracking-wider">
+                <span className="font-mono text-[11px] text-sky-700 dark:text-sky-400 uppercase tracking-wider">
                   Verified Metrics Ledger
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-violet-300 uppercase">
-                  <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-amber-700 dark:text-violet-300 uppercase">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500 dark:bg-violet-400" />
                   Synced
                 </span>
               </div>
@@ -58,12 +58,12 @@ export function AboutSection({ onSelectCredential }: AboutSectionProps) {
                 {ENGINEER_PROFILE.metrics.map((item) => (
                   <div
                     key={item.label}
-                    className="rounded-lg bg-white/[0.03] border border-white/[0.08] p-3 flex flex-col justify-between gap-0.5"
+                    className="rounded-lg bg-slate-900/[0.03] dark:bg-white/[0.03] border border-slate-900/[0.08] dark:border-white/[0.08] p-3 flex flex-col justify-between gap-0.5"
                   >
-                    <span className="font-mono text-title-md sm:text-headline-sm text-sky-300 tabular-nums truncate">
+                    <span className="font-mono text-title-md sm:text-headline-sm text-slate-950 dark:text-sky-300 tabular-nums truncate">
                       {item.value}
                     </span>
-                    <span className="font-body text-[11px] text-dark-on-surface-variant truncate">
+                    <span className="font-body text-[11px] text-slate-600 dark:text-dark-on-surface-variant truncate">
                       {item.label}
                     </span>
                   </div>
@@ -71,26 +71,26 @@ export function AboutSection({ onSelectCredential }: AboutSectionProps) {
               </div>
             </div>
 
-            {/* Structured Galaxy Telemetry Table */}
-            <div className="overflow-x-auto rounded-lg border border-white/[0.08] bg-[#040612]/65">
+            {/* Structured Standing Table */}
+            <div className="overflow-x-auto rounded-lg border border-slate-900/[0.08] dark:border-white/[0.08] bg-white/75 dark:bg-[#040612]/65">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-white/[0.08] text-[10px] font-mono uppercase tracking-wider text-dark-on-surface-variant">
+                  <tr className="border-b border-slate-900/[0.08] dark:border-white/[0.08] text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-dark-on-surface-variant">
                     <th className="py-2 px-3">Record</th>
                     <th className="py-2 px-3">Source</th>
                     <th className="py-2 px-3 text-right">Standing</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06] text-[12px]">
+                <tbody className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.06] text-[12px]">
                   {STANDING_ROWS.map((row) => (
                     <tr key={row.metric} className="galaxy-table-row">
-                      <td className="py-2 px-3 font-medium text-white whitespace-nowrap">
+                      <td className="py-2 px-3 font-medium text-slate-900 dark:text-white whitespace-nowrap">
                         {row.metric}
                       </td>
-                      <td className="py-2 px-3 text-dark-on-surface-variant whitespace-nowrap">
+                      <td className="py-2 px-3 text-slate-600 dark:text-dark-on-surface-variant whitespace-nowrap">
                         {row.source}
                       </td>
-                      <td className="py-2 px-3 text-right font-mono text-sky-300 tabular-nums whitespace-nowrap">
+                      <td className="py-2 px-3 text-right font-mono text-amber-700 dark:text-sky-300 tabular-nums whitespace-nowrap">
                         {row.value}
                       </td>
                     </tr>
@@ -109,32 +109,32 @@ export function AboutSection({ onSelectCredential }: AboutSectionProps) {
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.99 }}
                 onClick={() => onSelectCredential(item)}
-                className="group text-left h-full min-h-[192px] rounded-xl glass-card hud-frame border border-white/[0.08] hover:border-violet-400/55 p-gutter-lg flex flex-col justify-between gap-3 blue-card-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"
+                className="group text-left h-full min-h-[192px] rounded-xl glass-card hud-frame border border-slate-900/10 dark:border-white/[0.08] hover:border-amber-500/55 dark:hover:border-violet-400/55 p-gutter-lg flex flex-col justify-between gap-3 blue-card-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
               >
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] text-sky-400 uppercase tracking-wider truncate">
+                    <span className="font-mono text-[10px] text-amber-700 dark:text-sky-400 uppercase tracking-wider truncate">
                       {item.category}
                     </span>
-                    <span className="font-mono text-[11px] text-dark-on-surface-variant tabular-nums shrink-0">
+                    <span className="font-mono text-[11px] text-slate-500 dark:text-dark-on-surface-variant tabular-nums shrink-0">
                       {item.period}
                     </span>
                   </div>
 
-                  <h3 className="font-title text-title-md text-white group-hover:text-sky-300 transition-colors line-clamp-1">
+                  <h3 className="font-title text-title-md text-slate-950 dark:text-white group-hover:text-sky-700 dark:group-hover:text-sky-300 transition-colors line-clamp-1">
                     {item.title}
                   </h3>
 
-                  <p className="font-body text-[13px] text-dark-on-surface-variant line-clamp-2 leading-relaxed">
+                  <p className="font-body text-[13px] text-slate-600 dark:text-dark-on-surface-variant line-clamp-2 leading-relaxed">
                     {item.description}
                   </p>
                 </div>
 
-                <div className="pt-2.5 border-t border-white/[0.08] flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] text-violet-200 truncate">
+                <div className="pt-2.5 border-t border-slate-900/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] text-sky-700 dark:text-violet-200 truncate">
                     {item.metric ?? item.organization}
                   </span>
-                  <span className="inline-flex items-center gap-1 font-mono text-[11px] text-sky-400 shrink-0 group-hover:translate-x-0.5 transition-transform">
+                  <span className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-700 dark:text-sky-400 shrink-0 group-hover:translate-x-0.5 transition-transform">
                     <span>Details</span>
                     <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
                       arrow_outward

@@ -155,12 +155,12 @@ export function EngineeringDiagram({ type }: EngineeringDiagramProps) {
     config.stages.find((s) => s.id === selectedStageId) ?? config.stages[0];
 
   return (
-    <div className="rounded-lg bg-dark-surface-container-lowest/90 border border-white/10 p-gutter-md flex flex-col gap-3">
+    <div className="rounded-lg bg-slate-900/[0.03] dark:bg-dark-surface-container-lowest/90 border border-slate-900/10 dark:border-white/10 p-gutter-md flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-[11px] text-sky-400 uppercase tracking-wider">
+        <span className="font-mono text-[11px] text-amber-700 dark:text-sky-400 uppercase tracking-wider">
           ARCHITECTURE_FLOW // {config.title}
         </span>
-        <span className="font-mono text-[11px] text-dark-on-surface-variant">
+        <span className="font-mono text-[11px] text-slate-500 dark:text-dark-on-surface-variant">
           Click a stage to inspect
         </span>
       </div>
@@ -176,18 +176,18 @@ export function EngineeringDiagram({ type }: EngineeringDiagramProps) {
                 onClick={() => setSelectedStageId(stage.id)}
                 className={`w-full text-left rounded-md border p-3 flex flex-col justify-between gap-1 transition-all duration-150 cursor-pointer ${
                   isActive
-                    ? 'bg-dark-secondary-container/90 border-sky-400 shadow-[0_0_18px_-6px_rgba(56,189,248,0.5)]'
-                    : 'bg-white/[0.03] border-white/10 hover:border-white/25'
+                    ? 'bg-amber-500/12 dark:bg-dark-secondary-container/90 border-amber-500 dark:border-sky-400 shadow-[0_0_18px_-6px_rgba(245,158,11,0.3)] dark:shadow-[0_0_18px_-6px_rgba(56,189,248,0.5)]'
+                    : 'bg-white/60 dark:bg-white/[0.03] border-slate-900/10 dark:border-white/10 hover:border-slate-900/25 dark:hover:border-white/25'
                 }`}
               >
                 <span
                   className={`font-mono text-[12px] font-semibold ${
-                    isActive ? 'text-sky-300' : 'text-white'
+                    isActive ? 'text-amber-800 dark:text-sky-300' : 'text-slate-900 dark:text-white'
                   }`}
                 >
                   {stage.label}
                 </span>
-                <span className="font-mono text-[11px] text-dark-on-surface-variant">
+                <span className="font-mono text-[11px] text-slate-600 dark:text-dark-on-surface-variant">
                   {stage.sublabel}
                 </span>
               </button>
@@ -195,7 +195,7 @@ export function EngineeringDiagram({ type }: EngineeringDiagramProps) {
               {idx < config.stages.length - 1 && (
                 <div
                   aria-hidden="true"
-                  className="hidden sm:flex items-center justify-center w-2.5 -mr-2.5 z-10 text-sky-400/75 font-mono text-[12px]"
+                  className="hidden sm:flex items-center justify-center w-2.5 -mr-2.5 z-10 text-amber-600/80 dark:text-sky-400/75 font-mono text-[12px]"
                 >
                   →
                 </div>
@@ -213,12 +213,12 @@ export function EngineeringDiagram({ type }: EngineeringDiagramProps) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -5 }}
           transition={{ duration: 0.16 }}
-          className="rounded-md bg-white/[0.04] border border-white/10 px-3.5 py-2.5 flex items-start gap-2.5"
+          className="rounded-md bg-white/75 dark:bg-white/[0.04] border border-slate-900/10 dark:border-white/10 px-3.5 py-2.5 flex items-start gap-2.5"
         >
-          <span className="font-mono text-label-sm text-sky-300 shrink-0 mt-0.5">
+          <span className="font-mono text-label-sm text-amber-700 dark:text-sky-300 shrink-0 mt-0.5">
             [{activeStage.label}]
           </span>
-          <p className="font-body text-[13px] text-dark-on-surface leading-relaxed">
+          <p className="font-body text-[13px] text-slate-800 dark:text-dark-on-surface leading-relaxed">
             {activeStage.detail}
           </p>
         </motion.div>

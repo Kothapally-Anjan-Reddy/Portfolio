@@ -88,13 +88,13 @@ Portfolio/
 ├── docs/                          # Documentation & canonical Resume.pdf
 │   ├── ARCHITECTURE.md            # Graphics, camera & SPA internals
 │   ├── DEPLOYMENT.md              # GitHub Pages, Docker & Jenkins instructions
-│   └── Resume.pdf                 # Canonical PDF resume
-├── public/                        # Static public assets copied to dist/
-│   └── Resume.pdf
+│   ├── UPDATING.md                # Self-service guide to update Resume & content
+│   └── Resume.pdf                 # Canonical PDF resume (auto-served at ./Resume.pdf)
 ├── src/
 │   ├── assets/                    # 3D-rendered cruiser & launch rocket sprites
 │   ├── components/                # Sections, modals, diagrams & WebGL2 engine
-│   └── data/portfolioData.ts      # Portfolio content & Overview coordinates
+│   ├── data/portfolioData.ts      # Portfolio content & Overview coordinates
+│   └── hooks/useBodyScrollLock.ts # Modal viewport scroll-chaining guard
 ├── Dockerfile                     # Node 22 builder -> Nginx 1.27 static container
 ├── Jenkinsfile                    # Jenkins automated build, Docker smoke & deploy
 ├── nginx.conf                     # Gzip & cache configuration

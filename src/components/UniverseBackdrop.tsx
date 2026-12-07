@@ -3,9 +3,10 @@ import { useEffect, useRef } from 'react';
 interface UniverseBackdropProps {
   activeSection: string;
   isBoosting: boolean;
+  theme: 'dark' | 'light';
 }
 
-interface Star {
+interface Particle {
   x: number;
   y: number;
   z: number;
@@ -28,7 +29,7 @@ const SECTION_AURA_POSITION: Record<string, string> = {
   contact: '50% 78%',
 };
 
-const STAR_SPECTRA = [
+const NIGHT_SPECTRA = [
   '203, 219, 255',
   '232, 241, 255',
   '255, 255, 255',
@@ -36,7 +37,15 @@ const STAR_SPECTRA = [
   '255, 225, 186',
 ];
 
-function createStarSprite(rgb: string): HTMLCanvasElement {
+const DAY_SPECTRA = [
+  '217, 119, 6',
+  '245, 158, 11',
+  '2, 132, 199',
+  '14, 165, 233',
+  '148, 163, 184',
+];
+
+function createGlowSprite(rgb: string, alphaBoost = 0.65): HTMLCanvasElement {
   const size = 40;
   const off = document.createElement('canvas');
   off.width = size;
@@ -45,8 +54,8 @@ function createStarSprite(rgb: string): HTMLCanvasElement {
   if (octx) {
     const c = size * 0.5;
     const grad = octx.createRadialGradient(c, c, 0, c, c, c);
-    grad.addColorStop(0, `rgba(${rgb}, 0.65)`);
-    grad.addColorStop(0.35, `rgba(${rgb}, 0.16)`);
+    grad.addColorStop(0, `rgba(${rgb}, ${alphaBoost})`);
+    grad.addColorStop(0.35, `rgba(${rgb}, ${alphaBoost * 0.25})`);
     grad.addColorStop(1, `rgba(${rgb}, 0)`);
     octx.fillStyle = grad;
     octx.fillRect(0, 0, size, size);
@@ -54,7 +63,7 @@ function createStarSprite(rgb: string): HTMLCanvasElement {
   return off;
 }
 
-function createCursorAuraSprite(): HTMLCanvasElement {
+function createCursorAuraSprite(isDark: boolean): HTMLCanvasElement {
   const size = 380;
   const off = document.createElement('canvas');
   off.width = size;
@@ -63,22 +72,33 @@ function createCursorAuraSprite(): HTMLCanvasElement {
   if (octx) {
     const r = size * 0.5;
     const grad = octx.createRadialGradient(r, r, 0, r, r, r);
-    grad.addColorStop(0, 'rgba(56, 189, 248, 0.055)');
-    grad.addColorStop(0.5, 'rgba(99, 102, 241, 0.024)');
-    grad.addColorStop(1, 'rgba(59, 130, 246, 0)');
+    if (isDark) {
+      grad.addColorStop(0, 'rgba(56, 189, 248, 0.055)');
+      grad.addColorStop(0.5, 'rgba(99, 102, 241, 0.024)');
+      grad.addColorStop(1, 'rgba(59, 130, 246, 0)');
+    } else {
+      grad.addColorStop(0, 'rgba(245, 158, 11, 0.075)');
+      grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.032)');
+      grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+    }
     octx.fillStyle = grad;
     octx.fillRect(0, 0, size, size);
   }
   return off;
 }
 
-export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdropProps) {
+export function UniverseBackdrop({ activeSection, isBoosting, theme }: UniverseBackdropProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const boostRef = useRef(isBoosting);
+  const themeRef = useRef(theme);
 
   useEffect(() => {
     boostRef.current = isBoosting;
   }, [isBoosting]);
+
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -89,17 +109,18 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reducedMotion = motionQuery.matches;
 
-    // Pre-bake reusable offscreen sprites (zero per-frame gradient GC churn)
-    const starSprites = STAR_SPECTRA.map(createStarSprite);
-    const cursorAuraSprite = createCursorAuraSprite();
+    const nightSprites = NIGHT_SPECTRA.map((rgb) => createGlowSprite(rgb, 0.65));
+    const daySprites = DAY_SPECTRA.map((rgb) => createGlowSprite(rgb, 0.42));
+    const darkCursorAura = createCursorAuraSprite(true);
+    const lightCursorAura = createCursorAuraSprite(false);
 
     let width = window.innerWidth;
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const createStars = (): Star[] => {
-      const count = width < 768 ? 170 : 300;
-      const stars: Star[] = [];
+    const createParticles = (): Particle[] => {
+      const count = width < 768 ? 160 : 280;
+      const list: Particle[] = [];
       for (let i = 0; i < count; i++) {
         const magRoll = Math.pow(Math.random(), 3.2);
         const z = 0.18 + Math.random() * 0.82;
@@ -107,23 +128,23 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
         const spriteIdx =
           specRoll > 0.86 ? 0 : specRoll > 0.65 ? 1 : specRoll > 0.25 ? 2 : specRoll > 0.1 ? 3 : 4;
 
-        stars.push({
+        list.push({
           x: Math.random() * width,
           y: Math.random() * height,
           z,
-          radius: 0.35 + magRoll * 1.15,
-          baseAlpha: 0.22 + magRoll * 0.78,
-          rgb: STAR_SPECTRA[spriteIdx],
+          radius: 0.4 + magRoll * 1.25,
+          baseAlpha: 0.24 + magRoll * 0.76,
+          rgb: NIGHT_SPECTRA[spriteIdx],
           twinklePhase: Math.random() * Math.PI * 2,
           twinkleSpeed: 0.7 + Math.random() * 1.8,
           hasFlare: magRoll > 0.84,
           spriteIdx,
         });
       }
-      return stars;
+      return list;
     };
 
-    let stars = createStars();
+    let particles = createParticles();
 
     const resize = () => {
       width = window.innerWidth;
@@ -134,7 +155,7 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      stars = createStars();
+      particles = createParticles();
     };
 
     resize();
@@ -179,6 +200,7 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
 
     const drawFrame = (staticOnly: boolean, dt: number) => {
       ctx.clearRect(0, 0, width, height);
+      const isDark = themeRef.current === 'dark';
 
       if (!staticOnly) {
         elapsed += dt;
@@ -193,28 +215,54 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
       }
 
       if (!staticOnly && pointerActive && smoothCursorX >= 0) {
-        ctx.drawImage(cursorAuraSprite, smoothCursorX - 190, smoothCursorY - 190);
+        ctx.drawImage(
+          isDark ? darkCursorAura : lightCursorAura,
+          smoothCursorX - 190,
+          smoothCursorY - 190
+        );
+      }
+
+      // Subtle architectural orbital arcs during Day / Sun mode (faint drafting lines over sunlit sky)
+      if (!isDark) {
+        const sunCx = width * 0.86 - pointerOffsetX * 1.4;
+        const sunCy = height * 0.14 - pointerOffsetY * 1.4;
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.075)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(sunCx, sunCy, Math.min(width, height) * 0.28, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(2, 132, 199, 0.055)';
+        ctx.beginPath();
+        ctx.arc(sunCx, sunCy, Math.min(width, height) * 0.46, 0, Math.PI * 2);
+        ctx.stroke();
       }
 
       const warpExtra = boostRef.current ? 7 : 0;
       const stepScale = dt * 60;
-      const travelY = staticOnly ? 0 : (0.06 + scrollVelocity * 0.36 + warpExtra * 0.45) * stepScale;
+      const travelY = staticOnly
+        ? 0
+        : (isDark ? 0.06 : -0.035) * stepScale + (scrollVelocity * 0.36 + warpExtra * 0.45) * stepScale;
 
-      for (let i = 0; i < stars.length; i++) {
-        const star = stars[i];
+      const palette = isDark ? NIGHT_SPECTRA : DAY_SPECTRA;
+      const sprites = isDark ? nightSprites : daySprites;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
 
         if (!staticOnly) {
-          star.y -= travelY * star.z;
-          star.x -= travelY * 0.03 * star.z;
+          p.y -= travelY * p.z;
+          p.x -= travelY * 0.03 * p.z;
 
-          if (star.y < -6) star.y = height + 6;
-          if (star.y > height + 6) star.y = -6;
-          if (star.x < -6) star.x = width + 6;
-          if (star.x > width + 6) star.x = -6;
+          if (p.y < -6) p.y = height + 6;
+          if (p.y > height + 6) p.y = -6;
+          if (p.x < -6) p.x = width + 6;
+          if (p.x > width + 6) p.x = -6;
         }
 
-        const drawX = star.x - pointerOffsetX * star.z;
-        const drawY = star.y - pointerOffsetY * star.z;
+        const drawX = p.x - pointerOffsetX * p.z;
+        const drawY = p.y - pointerOffsetY * p.z;
+        const rgb = palette[p.spriteIdx];
 
         let hoverBoost = 0;
         if (!staticOnly && pointerActive && smoothCursorX >= 0) {
@@ -222,35 +270,36 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
           const dy = drawY - smoothCursorY;
           const distSq = dx * dx + dy * dy;
           if (distSq < 25000) {
-            hoverBoost = (1 - distSq / 25000) * 0.3;
+            hoverBoost = (1 - distSq / 25000) * (isDark ? 0.3 : 0.2);
           }
         }
 
         const twinkle = staticOnly
           ? 1
-          : 0.78 + 0.22 * Math.sin(elapsed * star.twinkleSpeed + star.twinklePhase);
-        const alpha = Math.min(1, star.baseAlpha * twinkle + hoverBoost);
+          : 0.78 + 0.22 * Math.sin(elapsed * p.twinkleSpeed + p.twinklePhase);
+        const dayScale = isDark ? 1 : 0.42;
+        const alpha = Math.min(1, (p.baseAlpha * twinkle + hoverBoost) * dayScale);
 
         const streakLen = staticOnly
           ? 0
           : Math.min(
               18,
-              Math.abs(scrollVelocity) * 0.42 * star.z + (boostRef.current ? 8 * star.z : 0)
+              Math.abs(scrollVelocity) * 0.42 * p.z + (boostRef.current ? 8 * p.z : 0)
             );
 
         if (streakLen > 2.2) {
-          ctx.strokeStyle = `rgba(${star.rgb}, ${alpha})`;
-          ctx.lineWidth = Math.max(0.6, star.radius * 0.9);
+          ctx.strokeStyle = `rgba(${rgb}, ${alpha})`;
+          ctx.lineWidth = Math.max(0.6, p.radius * 0.9);
           ctx.beginPath();
           ctx.moveTo(drawX, drawY);
           ctx.lineTo(drawX, drawY + (travelY >= 0 ? streakLen : -streakLen));
           ctx.stroke();
         } else {
-          if (star.hasFlare) {
-            const haloDiam = star.radius * 10.5;
+          if (p.hasFlare) {
+            const haloDiam = p.radius * 10.5;
             ctx.globalAlpha = Math.min(1, alpha * 0.85);
             ctx.drawImage(
-              starSprites[star.spriteIdx],
+              sprites[p.spriteIdx],
               drawX - haloDiam * 0.5,
               drawY - haloDiam * 0.5,
               haloDiam,
@@ -258,20 +307,22 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
             );
             ctx.globalAlpha = 1;
 
-            const spikeLen = star.radius * 5.6;
-            ctx.strokeStyle = `rgba(${star.rgb}, ${alpha * 0.32})`;
-            ctx.lineWidth = 0.55;
-            ctx.beginPath();
-            ctx.moveTo(drawX - spikeLen, drawY);
-            ctx.lineTo(drawX + spikeLen, drawY);
-            ctx.moveTo(drawX, drawY - spikeLen);
-            ctx.lineTo(drawX, drawY + spikeLen);
-            ctx.stroke();
+            if (isDark) {
+              const spikeLen = p.radius * 5.6;
+              ctx.strokeStyle = `rgba(${rgb}, ${alpha * 0.32})`;
+              ctx.lineWidth = 0.55;
+              ctx.beginPath();
+              ctx.moveTo(drawX - spikeLen, drawY);
+              ctx.lineTo(drawX + spikeLen, drawY);
+              ctx.moveTo(drawX, drawY - spikeLen);
+              ctx.lineTo(drawX, drawY + spikeLen);
+              ctx.stroke();
+            }
           }
 
-          ctx.fillStyle = `rgba(${star.rgb}, ${alpha})`;
+          ctx.fillStyle = `rgba(${rgb}, ${alpha})`;
           ctx.beginPath();
-          ctx.arc(drawX, drawY, star.radius, 0, Math.PI * 2);
+          ctx.arc(drawX, drawY, p.radius, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -282,7 +333,6 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
         frameId = 0;
         return;
       }
-      // Clamp dt to 50ms so returning from background tab sleep never causes a physics jump
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) * 0.001));
       lastNow = now;
       drawFrame(false, dt);
@@ -345,20 +395,33 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
   }, []);
 
   const auraOrigin = SECTION_AURA_POSITION[activeSection] ?? '65% 25%';
+  const isDark = theme === 'dark';
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-      {/* Subtle Galaxy Nebula Bands + Active Section Volumetric Halo */}
-      <div
-        className="absolute inset-0 transition-all duration-1000 ease-out"
-        style={{
-          background: `
-            radial-gradient(660px circle at ${auraOrigin}, rgba(59, 130, 246, 0.11), rgba(99, 102, 241, 0.045) 42%, transparent 74%),
-            radial-gradient(840px circle at 18% 82%, rgba(139, 92, 246, 0.065), transparent 65%),
-            linear-gradient(128deg, transparent 22%, rgba(30, 58, 138, 0.07) 48%, rgba(14, 116, 144, 0.045) 56%, transparent 78%)
-          `,
-        }}
-      />
+      {isDark ? (
+        <div
+          className="absolute inset-0 transition-all duration-1000 ease-out"
+          style={{
+            background: `
+              radial-gradient(660px circle at ${auraOrigin}, rgba(59, 130, 246, 0.11), rgba(99, 102, 241, 0.045) 42%, transparent 74%),
+              radial-gradient(840px circle at 18% 82%, rgba(139, 92, 246, 0.065), transparent 65%),
+              linear-gradient(128deg, transparent 22%, rgba(30, 58, 138, 0.07) 48%, rgba(14, 116, 144, 0.045) 56%, transparent 78%)
+            `,
+          }}
+        />
+      ) : (
+        <div
+          className="absolute inset-0 transition-all duration-1000 ease-out"
+          style={{
+            background: `
+              radial-gradient(460px circle at 86% 14%, rgba(253, 224, 71, 0.36) 0%, rgba(251, 191, 36, 0.14) 38%, rgba(245, 158, 11, 0.03) 68%, transparent 88%),
+              radial-gradient(620px circle at ${auraOrigin}, rgba(14, 165, 233, 0.075), rgba(245, 158, 11, 0.035) 48%, transparent 76%),
+              linear-gradient(180deg, #F4F7FC 0%, #FFFDF8 52%, #F6F9FD 100%)
+            `,
+          }}
+        />
+      )}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
     </div>
   );

@@ -11,6 +11,7 @@ import {
   PROJECTS,
   SKILL_DOMAINS,
 } from '../data/portfolioData';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 interface TerminalEntry {
   id: string;
@@ -94,6 +95,7 @@ export function TerminalWorkspace({
   const [input, setInput] = useState('');
   const [minimized, setMinimized] = useState(false);
   const [maximized, setMaximized] = useState(false);
+  useBodyScrollLock(maximized);
 
   const totalBootChars = INITIAL_HISTORY.reduce(
     (sum, item) => sum + item.command.length + item.output.lines.join('').length,
@@ -564,27 +566,27 @@ export function TerminalWorkspace({
       {/* Fixed-Height Inline Hero Slot (Hero Column Ratio Stays Identical on Minimize/Maximize!) */}
       <div className="lg:col-span-5 relative terminal-ambient p-1 rounded-xl min-w-0">
         <div className="hidden sm:flex items-center justify-between px-1 pb-2">
-          <span className="font-mono text-label-sm text-dark-on-surface-variant">
+          <span className="font-mono text-label-sm text-slate-600 dark:text-dark-on-surface-variant">
             SHELL // ZSH
           </span>
-          <span className="font-mono text-label-sm text-dark-on-surface-variant">
-            ↑↓ HISTORY • INTERACTIVE_CLI
+          <span className="font-mono text-label-sm text-slate-600 dark:text-dark-on-surface-variant">
+            ↑↓ HISTORY • INTERACTIVE CLI
           </span>
         </div>
 
         <div className="h-[400px] sm:h-[420px] w-full">
           {maximized ? (
-            <div className="w-full h-full rounded-xl glass-card border border-sky-400/35 flex flex-col items-center justify-center p-6 text-center gap-3">
-              <span className="font-mono text-label-sm text-sky-300 uppercase tracking-wider">
+            <div className="w-full h-full rounded-xl glass-card hud-frame border border-amber-500/35 dark:border-sky-400/35 flex flex-col items-center justify-center p-6 text-center gap-3">
+              <span className="font-mono text-label-sm text-amber-700 dark:text-sky-300 uppercase tracking-wider">
                 Fullscreen Active
               </span>
-              <p className="font-body text-body-md text-dark-on-surface-variant">
+              <p className="font-body text-body-md text-slate-600 dark:text-dark-on-surface-variant">
                 Terminal is expanded in fullscreen workspace.
               </p>
               <button
                 type="button"
                 onClick={() => setMaximized(false)}
-                className="px-4 py-1.5 rounded-md bg-white/[0.06] border border-white/15 hover:border-sky-400/60 text-white font-mono text-label-sm transition-colors cursor-pointer"
+                className="px-4 py-1.5 rounded-md bg-slate-900/[0.06] dark:bg-white/[0.06] border border-slate-900/15 dark:border-white/15 hover:border-amber-500 dark:hover:border-sky-400/60 text-slate-900 dark:text-white font-mono text-label-sm transition-colors cursor-pointer"
               >
                 Minimize Back Here
               </button>
@@ -606,7 +608,7 @@ export function TerminalWorkspace({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md p-4 sm:p-8 flex items-center justify-center"
+            className="fixed inset-0 z-50 bg-slate-950/60 dark:bg-black/75 backdrop-blur-md overscroll-contain p-4 sm:p-8 flex items-center justify-center"
             onClick={() => setMaximized(false)}
           >
             <motion.div
@@ -614,7 +616,7 @@ export function TerminalWorkspace({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94, y: 12 }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full max-w-5xl h-[82vh]"
+              className="w-full max-w-5xl h-[82vh] overscroll-y-contain"
               onClick={(e) => e.stopPropagation()}
             >
               {renderTerminalWindow(true)}
