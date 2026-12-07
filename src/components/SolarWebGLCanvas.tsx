@@ -288,7 +288,7 @@ float noise3(vec3 x) {
 float fbm(vec3 p) {
   float v = 0.0;
   float a = 0.5;
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 3; i++) {
     v += a * noise3(p);
     p = p * 2.07 + vec3(1.7, 9.2, 4.3);
     a *= 0.5;
@@ -474,13 +474,13 @@ void main() {
       evaluateSurface(uType, N, albedo, heightC, specMask, atmosTint, nightGlow);
 
       vec3 bumpedN = N;
-      if (screenR > 16.0 && (uType == 0 || uType == 2 || uType == 3 || uType == 8)) {
-        float eps = 0.012;
+      if (screenR > 48.0 && (uType == 0 || uType == 2 || uType == 3 || uType == 8)) {
+        float eps = 0.015;
         vec3 dummyCol, dummyAtmos;
         float hX, hY, dS, dN;
         evaluateSurface(uType, normalize(N + vec3(eps, 0.0, 0.0)), dummyCol, hX, dS, dummyAtmos, dN);
         evaluateSurface(uType, normalize(N + vec3(0.0, eps, 0.0)), dummyCol, hY, dS, dummyAtmos, dN);
-        vec3 grad = vec3(hX - heightC, hY - heightC, 0.0) * 1.45;
+        vec3 grad = vec3(hX - heightC, hY - heightC, 0.0) * 1.35;
         bumpedN = normalize(N - grad);
       }
 
@@ -748,6 +748,10 @@ export function SolarWebGLCanvas({
     const startTime = performance.now();
 
     const draw = (now: number) => {
+      if (document.hidden) {
+        frameId = 0;
+        return;
+      }
       const time = (now - startTime) * 0.001;
       const isMobile = width < 640;
       const pose = camPoseRef.current;
@@ -855,12 +859,27 @@ export function SolarWebGLCanvas({
       frameId = window.requestAnimationFrame(draw);
     };
 
+    const handleVisibility = () => {
+      if (document.hidden) {
+        if (frameId !== 0) {
+          window.cancelAnimationFrame(frameId);
+          frameId = 0;
+        }
+      } else if (frameId === 0) {
+        frameId = window.requestAnimationFrame(draw);
+      }
+    };
+
     window.addEventListener('resize', resize);
-    frameId = window.requestAnimationFrame(draw);
+    document.addEventListener('visibilitychange', handleVisibility);
+    if (!document.hidden) {
+      frameId = window.requestAnimationFrame(draw);
+    }
 
     return () => {
-      window.cancelAnimationFrame(frameId);
+      if (frameId !== 0) window.cancelAnimationFrame(frameId);
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', handleVisibility);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       gl.deleteBuffer(quadBuf);
       gl.deleteVertexArray(bgVao);

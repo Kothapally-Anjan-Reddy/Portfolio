@@ -8,13 +8,14 @@ interface UniverseBackdropProps {
 interface Star {
   x: number;
   y: number;
-  z: number; // Depth factor: 0.15 (distant) to 1.0 (foreground)
+  z: number;
   radius: number;
   baseAlpha: number;
   rgb: string;
   twinklePhase: number;
   twinkleSpeed: number;
   hasFlare: boolean;
+  spriteIdx: number;
 }
 
 const SECTION_AURA_POSITION: Record<string, string> = {
@@ -27,14 +28,49 @@ const SECTION_AURA_POSITION: Record<string, string> = {
   contact: '50% 78%',
 };
 
-// Realistic blackbody-inspired astronomical star colors
 const STAR_SPECTRA = [
-  '203, 219, 255', // O/B blue-white
-  '232, 241, 255', // A crisp white-blue
-  '255, 255, 255', // F pure white
-  '255, 246, 224', // G warm white
-  '255, 225, 186', // K subtle pale gold
+  '203, 219, 255',
+  '232, 241, 255',
+  '255, 255, 255',
+  '255, 246, 224',
+  '255, 225, 186',
 ];
+
+function createStarSprite(rgb: string): HTMLCanvasElement {
+  const size = 40;
+  const off = document.createElement('canvas');
+  off.width = size;
+  off.height = size;
+  const octx = off.getContext('2d');
+  if (octx) {
+    const c = size * 0.5;
+    const grad = octx.createRadialGradient(c, c, 0, c, c, c);
+    grad.addColorStop(0, `rgba(${rgb}, 0.65)`);
+    grad.addColorStop(0.35, `rgba(${rgb}, 0.16)`);
+    grad.addColorStop(1, `rgba(${rgb}, 0)`);
+    octx.fillStyle = grad;
+    octx.fillRect(0, 0, size, size);
+  }
+  return off;
+}
+
+function createCursorAuraSprite(): HTMLCanvasElement {
+  const size = 380;
+  const off = document.createElement('canvas');
+  off.width = size;
+  off.height = size;
+  const octx = off.getContext('2d');
+  if (octx) {
+    const r = size * 0.5;
+    const grad = octx.createRadialGradient(r, r, 0, r, r, r);
+    grad.addColorStop(0, 'rgba(56, 189, 248, 0.055)');
+    grad.addColorStop(0.5, 'rgba(99, 102, 241, 0.024)');
+    grad.addColorStop(1, 'rgba(59, 130, 246, 0)');
+    octx.fillStyle = grad;
+    octx.fillRect(0, 0, size, size);
+  }
+  return off;
+}
 
 export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdropProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -53,43 +89,35 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reducedMotion = motionQuery.matches;
 
+    // Pre-bake reusable offscreen sprites (zero per-frame gradient GC churn)
+    const starSprites = STAR_SPECTRA.map(createStarSprite);
+    const cursorAuraSprite = createCursorAuraSprite();
+
     let width = window.innerWidth;
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const createStars = (): Star[] => {
-      // High-density pinpoint distribution (power-law: mostly fine dust stars, few bright stars)
-      const count = width < 768 ? 190 : 340;
+      const count = width < 768 ? 170 : 300;
       const stars: Star[] = [];
       for (let i = 0; i < count; i++) {
-        const magRoll = Math.pow(Math.random(), 3.2); // Strongly favors tiny realistic pinpoint stars
+        const magRoll = Math.pow(Math.random(), 3.2);
         const z = 0.18 + Math.random() * 0.82;
         const specRoll = Math.random();
-        const rgb =
-          specRoll > 0.86
-            ? STAR_SPECTRA[0]
-            : specRoll > 0.65
-              ? STAR_SPECTRA[1]
-              : specRoll > 0.25
-                ? STAR_SPECTRA[2]
-                : specRoll > 0.1
-                  ? STAR_SPECTRA[3]
-                  : STAR_SPECTRA[4];
-
-        const radius = 0.35 + magRoll * 1.15;
-        const baseAlpha = 0.22 + magRoll * 0.78;
-        const hasFlare = magRoll > 0.84;
+        const spriteIdx =
+          specRoll > 0.86 ? 0 : specRoll > 0.65 ? 1 : specRoll > 0.25 ? 2 : specRoll > 0.1 ? 3 : 4;
 
         stars.push({
           x: Math.random() * width,
           y: Math.random() * height,
           z,
-          radius,
-          baseAlpha,
-          rgb,
+          radius: 0.35 + magRoll * 1.15,
+          baseAlpha: 0.22 + magRoll * 0.78,
+          rgb: STAR_SPECTRA[spriteIdx],
           twinklePhase: Math.random() * Math.PI * 2,
           twinkleSpeed: 0.7 + Math.random() * 1.8,
-          hasFlare,
+          hasFlare: magRoll > 0.84,
+          spriteIdx,
         });
       }
       return stars;
@@ -123,7 +151,8 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
     let smoothCursorY = -999;
     let pointerActive = false;
     let frameId = 0;
-    let time = 0;
+    let elapsed = 0;
+    let lastNow = performance.now();
 
     const handleScroll = () => {
       const currentY = window.scrollY;
@@ -148,39 +177,28 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
       pointerActive = false;
     };
 
-    const drawFrame = (staticOnly: boolean) => {
+    const drawFrame = (staticOnly: boolean, dt: number) => {
       ctx.clearRect(0, 0, width, height);
 
       if (!staticOnly) {
-        time += 0.016;
-        pointerOffsetX += (targetOffsetX - pointerOffsetX) * 0.05;
-        pointerOffsetY += (targetOffsetY - pointerOffsetY) * 0.05;
+        elapsed += dt;
+        const follow = Math.min(1, dt * 6.5);
+        pointerOffsetX += (targetOffsetX - pointerOffsetX) * follow;
+        pointerOffsetY += (targetOffsetY - pointerOffsetY) * follow;
         if (pointerActive) {
-          smoothCursorX += (cursorX - smoothCursorX) * 0.14;
-          smoothCursorY += (cursorY - smoothCursorY) * 0.14;
+          smoothCursorX += (cursorX - smoothCursorX) * Math.min(1, dt * 9);
+          smoothCursorY += (cursorY - smoothCursorY) * Math.min(1, dt * 9);
         }
-        scrollVelocity *= 0.88;
+        scrollVelocity *= Math.pow(0.08, dt);
       }
 
-      // Subtle low-opacity background hover aura around cursor (keeps text 100% readable)
       if (!staticOnly && pointerActive && smoothCursorX >= 0) {
-        const hoverGlow = ctx.createRadialGradient(
-          smoothCursorX,
-          smoothCursorY,
-          0,
-          smoothCursorX,
-          smoothCursorY,
-          190
-        );
-        hoverGlow.addColorStop(0, 'rgba(56, 189, 248, 0.045)');
-        hoverGlow.addColorStop(0.55, 'rgba(59, 130, 246, 0.018)');
-        hoverGlow.addColorStop(1, 'rgba(59, 130, 246, 0)');
-        ctx.fillStyle = hoverGlow;
-        ctx.fillRect(smoothCursorX - 190, smoothCursorY - 190, 380, 380);
+        ctx.drawImage(cursorAuraSprite, smoothCursorX - 190, smoothCursorY - 190);
       }
 
       const warpExtra = boostRef.current ? 7 : 0;
-      const travelY = staticOnly ? 0 : 0.06 + scrollVelocity * 0.36 + warpExtra * 0.45;
+      const stepScale = dt * 60;
+      const travelY = staticOnly ? 0 : (0.06 + scrollVelocity * 0.36 + warpExtra * 0.45) * stepScale;
 
       for (let i = 0; i < stars.length; i++) {
         const star = stars[i];
@@ -198,7 +216,6 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
         const drawX = star.x - pointerOffsetX * star.z;
         const drawY = star.y - pointerOffsetY * star.z;
 
-        // Gentle brightness reaction near mouse hover
         let hoverBoost = 0;
         if (!staticOnly && pointerActive && smoothCursorX >= 0) {
           const dx = drawX - smoothCursorX;
@@ -211,7 +228,7 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
 
         const twinkle = staticOnly
           ? 1
-          : 0.78 + 0.22 * Math.sin(time * star.twinkleSpeed + star.twinklePhase);
+          : 0.78 + 0.22 * Math.sin(elapsed * star.twinkleSpeed + star.twinklePhase);
         const alpha = Math.min(1, star.baseAlpha * twinkle + hoverBoost);
 
         const streakLen = staticOnly
@@ -229,20 +246,20 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
           ctx.lineTo(drawX, drawY + (travelY >= 0 ? streakLen : -streakLen));
           ctx.stroke();
         } else {
-          // Soft outer optical bloom on bright stars
           if (star.hasFlare) {
-            const haloR = star.radius * 5.2;
-            const halo = ctx.createRadialGradient(drawX, drawY, 0, drawX, drawY, haloR);
-            halo.addColorStop(0, `rgba(${star.rgb}, ${alpha * 0.42})`);
-            halo.addColorStop(1, `rgba(${star.rgb}, 0)`);
-            ctx.fillStyle = halo;
-            ctx.beginPath();
-            ctx.arc(drawX, drawY, haloR, 0, Math.PI * 2);
-            ctx.fill();
+            const haloDiam = star.radius * 10.5;
+            ctx.globalAlpha = Math.min(1, alpha * 0.85);
+            ctx.drawImage(
+              starSprites[star.spriteIdx],
+              drawX - haloDiam * 0.5,
+              drawY - haloDiam * 0.5,
+              haloDiam,
+              haloDiam
+            );
+            ctx.globalAlpha = 1;
 
-            // Delicate 4-point diffraction spikes on hero stars
-            const spikeLen = star.radius * 5.8;
-            ctx.strokeStyle = `rgba(${star.rgb}, ${alpha * 0.35})`;
+            const spikeLen = star.radius * 5.6;
+            ctx.strokeStyle = `rgba(${star.rgb}, ${alpha * 0.32})`;
             ctx.lineWidth = 0.55;
             ctx.beginPath();
             ctx.moveTo(drawX - spikeLen, drawY);
@@ -252,7 +269,6 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
             ctx.stroke();
           }
 
-          // Razor-sharp pinpoint core
           ctx.fillStyle = `rgba(${star.rgb}, ${alpha})`;
           ctx.beginPath();
           ctx.arc(drawX, drawY, star.radius, 0, Math.PI * 2);
@@ -261,18 +277,46 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
       }
     };
 
-    const tick = () => {
-      drawFrame(false);
+    const tick = (now: number) => {
+      if (document.hidden) {
+        frameId = 0;
+        return;
+      }
+      // Clamp dt to 50ms so returning from background tab sleep never causes a physics jump
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) * 0.001));
+      lastNow = now;
+      drawFrame(false, dt);
       frameId = window.requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (reducedMotion || document.hidden || frameId !== 0) return;
+      lastNow = performance.now();
+      frameId = window.requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (frameId !== 0) {
+        window.cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else {
+        startLoop();
+      }
     };
 
     const handleMotionChange = () => {
       reducedMotion = motionQuery.matches;
-      window.cancelAnimationFrame(frameId);
+      stopLoop();
       if (reducedMotion) {
-        drawFrame(true);
+        drawFrame(true, 0);
       } else {
-        frameId = window.requestAnimationFrame(tick);
+        startLoop();
       }
     };
 
@@ -280,20 +324,22 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerleave', handlePointerLeave);
+    document.addEventListener('visibilitychange', handleVisibility);
     motionQuery.addEventListener('change', handleMotionChange);
 
     if (reducedMotion) {
-      drawFrame(true);
+      drawFrame(true, 0);
     } else {
-      frameId = window.requestAnimationFrame(tick);
+      startLoop();
     }
 
     return () => {
-      window.cancelAnimationFrame(frameId);
+      stopLoop();
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerleave', handlePointerLeave);
+      document.removeEventListener('visibilitychange', handleVisibility);
       motionQuery.removeEventListener('change', handleMotionChange);
     };
   }, []);
@@ -302,13 +348,14 @@ export function UniverseBackdrop({ activeSection, isBoosting }: UniverseBackdrop
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-      {/* Subtle diagonal Milky Way cosmic dust band + active-section ambient light */}
+      {/* Subtle Galaxy Nebula Bands + Active Section Volumetric Halo */}
       <div
         className="absolute inset-0 transition-all duration-1000 ease-out"
         style={{
           background: `
-            radial-gradient(620px circle at ${auraOrigin}, rgba(59, 130, 246, 0.1), rgba(56, 189, 248, 0.03) 45%, transparent 74%),
-            linear-gradient(128deg, transparent 22%, rgba(30, 58, 138, 0.065) 48%, rgba(14, 116, 144, 0.04) 56%, transparent 78%)
+            radial-gradient(660px circle at ${auraOrigin}, rgba(59, 130, 246, 0.11), rgba(99, 102, 241, 0.045) 42%, transparent 74%),
+            radial-gradient(840px circle at 18% 82%, rgba(139, 92, 246, 0.065), transparent 65%),
+            linear-gradient(128deg, transparent 22%, rgba(30, 58, 138, 0.07) 48%, rgba(14, 116, 144, 0.045) 56%, transparent 78%)
           `,
         }}
       />

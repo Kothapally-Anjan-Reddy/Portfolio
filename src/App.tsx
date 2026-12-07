@@ -43,6 +43,39 @@ export default function App() {
   // Prevents Navbar active pill from jumping across middle sections during long smooth scrolls
   const scrollLockRef = useRef<{ targetId: string; until: number } | null>(null);
   const savedScrollYRef = useRef<number>(0);
+  const transitionTimersRef = useRef<number[]>([]);
+
+  const clearTransitionTimers = useCallback(() => {
+    for (const id of transitionTimersRef.current) {
+      window.clearTimeout(id);
+    }
+    transitionTimersRef.current = [];
+  }, []);
+
+  useEffect(() => clearTransitionTimers, [clearTransitionTimers]);
+
+  // Hard deadlock failsafe: guarantees transition curtain never stays stuck after tab idle/sleep
+  useEffect(() => {
+    if (smokePhase === 'idle') return;
+    const failsafeId = window.setTimeout(() => {
+      clearTransitionTimers();
+      setSmokePhase('idle');
+    }, 1500);
+
+    const handleVisibilityRecovery = () => {
+      if (!document.hidden) {
+        window.setTimeout(() => {
+          setSmokePhase('idle');
+        }, 350);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityRecovery);
+    return () => {
+      window.clearTimeout(failsafeId);
+      document.removeEventListener('visibilitychange', handleVisibilityRecovery);
+    };
+  }, [smokePhase, clearTransitionTimers]);
 
   // Prevent browser reload scroll-restoration glitches and keep top bar visible on load
   useEffect(() => {
@@ -130,25 +163,29 @@ export default function App() {
 
   const handleEnterMemories = useCallback(() => {
     if (smokePhase !== 'idle' || viewMode === 'memories') return;
+    clearTransitionTimers();
     savedScrollYRef.current = window.scrollY;
     setSmokePhase('entering');
 
-    window.setTimeout(() => {
+    const t1 = window.setTimeout(() => {
       window.history.pushState(null, '', '#/overview');
       setViewMode('memories');
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    }, 760);
+    }, 620);
 
-    window.setTimeout(() => {
+    const t2 = window.setTimeout(() => {
       setSmokePhase('idle');
-    }, 1280);
-  }, [smokePhase, viewMode]);
+    }, 1050);
+
+    transitionTimersRef.current = [t1, t2];
+  }, [smokePhase, viewMode, clearTransitionTimers]);
 
   const handleExitMemories = useCallback(() => {
     if (smokePhase !== 'idle' || viewMode === 'portfolio') return;
+    clearTransitionTimers();
     setSmokePhase('exiting');
 
-    window.setTimeout(() => {
+    const t1 = window.setTimeout(() => {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
       setViewMode('portfolio');
       window.requestAnimationFrame(() => {
@@ -164,12 +201,14 @@ export default function App() {
           setActiveSection('home');
         }
       });
-    }, 760);
+    }, 620);
 
-    window.setTimeout(() => {
+    const t2 = window.setTimeout(() => {
       setSmokePhase('idle');
-    }, 1280);
-  }, [smokePhase, viewMode]);
+    }, 1050);
+
+    transitionTimersRef.current = [t1, t2];
+  }, [smokePhase, viewMode, clearTransitionTimers]);
 
   return (
     <MotionConfig reducedMotion="user">

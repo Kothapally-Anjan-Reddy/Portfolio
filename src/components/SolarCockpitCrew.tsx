@@ -41,6 +41,10 @@ export const SolarCockpitCrew: React.FC<SolarCockpitCrewProps> = ({
     const t0 = performance.now();
 
     const tick = (now: number) => {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
       const t = (now - t0) * 0.001;
       const src = telemetryRef?.current;
       const targetRoll = src ? src.roll : 0;
@@ -96,8 +100,25 @@ export const SolarCockpitCrew: React.FC<SolarCockpitCrewProps> = ({
       rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    const handleVisibility = () => {
+      if (document.hidden) {
+        if (rafId !== 0) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (rafId === 0) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    if (!document.hidden) {
+      rafId = window.requestAnimationFrame(tick);
+    }
+    return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
   }, [prefersReduced, isFlying, isDocked, direction, telemetryRef]);
 
   return (

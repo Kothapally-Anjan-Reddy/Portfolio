@@ -9,7 +9,7 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
   return (
     <section
       id="projects"
-      className="w-full border-t border-white/[0.07] bg-[#05080F]/28"
+      className="w-full border-t border-white/[0.07] bg-[#040612]/35"
     >
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-16 lg:py-20 flex flex-col gap-gutter-xl">
         {/* Section Header */}
@@ -26,8 +26,8 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
           </p>
         </div>
 
-        {/* Clean 2x2 Project & Research Grid (No Concept Filters or Clickable Skill Pills) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+        {/* Clean 2x2 Project & Research Grid with HUD Corner Accents */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
           {PROJECTS.map((project, idx) => (
             <motion.article
               key={project.id}
@@ -39,11 +39,11 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                 delay: idx * 0.06,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="group h-full rounded-xl glass-card border border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-gutter-lg blue-card-hover"
+              className="group h-full rounded-xl glass-card hud-frame border border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-gutter-lg blue-card-hover"
             >
               <div className="flex flex-col gap-gutter-md">
                 <div className="flex items-center justify-between gap-gutter-md">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-sky-400/30 font-mono text-[11px] text-sky-300 uppercase tracking-wider">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/35 font-mono text-[11px] text-sky-300 uppercase tracking-wider">
                     {project.categoryLabel}
                   </span>
                   <span className="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">
@@ -60,9 +60,9 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                   </p>
                 </div>
 
-                {/* Who It Helps / Purpose Callout */}
-                <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] px-3 py-2.5">
-                  <span className="font-mono text-[10px] text-sky-400 uppercase tracking-wider block mb-0.5">
+                {/* Who It Helps Callout */}
+                <div className="rounded-lg bg-white/[0.03] border border-white/[0.07] px-3 py-2.5">
+                  <span className="font-mono text-[10px] text-violet-300 uppercase tracking-wider block mb-0.5">
                     Who It Helps
                   </span>
                   <p className="font-body text-label-sm text-dark-on-surface text-pretty leading-relaxed line-clamp-2">
@@ -84,7 +84,7 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                   ))}
                 </div>
 
-                {/* Static Non-Clickable Skills Badges (Uniform Row) */}
+                {/* Static Non-Clickable Skills Badges */}
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
                   {project.stack.slice(0, 5).map((tech) => (
                     <span
@@ -119,7 +119,7 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
                 <button
                   type="button"
                   onClick={() => onSelectProject(project)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-label text-label-lg text-sky-300 hover:border-sky-400/60 hover:bg-blue-500/15 whitespace-nowrap shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-label text-label-lg text-sky-300 hover:border-violet-400/60 hover:bg-violet-500/15 whitespace-nowrap shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary cursor-pointer"
                 >
                   <span>View Details</span>
                   <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
@@ -129,6 +129,70 @@ export function ProjectsSection({ onSelectProject }: ProjectsSectionProps) {
               </div>
             </motion.article>
           ))}
+        </div>
+
+        {/* Scannable Galaxy Specification Table (Side-by-Side Comparison Matrix) */}
+        <div className="rounded-xl glass-card hud-frame border border-white/[0.08] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2 bg-[#070B19]/70">
+            <span className="font-mono text-label-sm text-sky-300 uppercase tracking-wider">
+              Project &amp; Research Index Matrix
+            </span>
+            <span className="font-mono text-[11px] text-dark-on-surface-variant">
+              Click any row to inspect workflow architecture
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-white/[0.08] text-[11px] font-mono uppercase tracking-wider text-dark-on-surface-variant bg-white/[0.02]">
+                  <th className="py-3 px-5">System / Research</th>
+                  <th className="py-3 px-4">Category</th>
+                  <th className="py-3 px-4">Primary Focus</th>
+                  <th className="py-3 px-4">Key Stack</th>
+                  <th className="py-3 px-5 text-right">Repository</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.06] text-[13px]">
+                {PROJECTS.map((project) => (
+                  <tr
+                    key={project.id}
+                    onClick={() => onSelectProject(project)}
+                    className="galaxy-table-row cursor-pointer"
+                  >
+                    <td className="py-3 px-5 font-title font-semibold text-white hover:text-sky-300 whitespace-nowrap">
+                      {project.title}
+                    </td>
+                    <td className="py-3 px-4 font-mono text-[11px] text-violet-300 whitespace-nowrap">
+                      {project.categoryLabel}
+                    </td>
+                    <td className="py-3 px-4 text-dark-on-surface-variant whitespace-nowrap">
+                      {project.highlights[0]?.value} · {project.highlights[1]?.value}
+                    </td>
+                    <td className="py-3 px-4 font-mono text-[11px] text-slate-300 whitespace-nowrap">
+                      {project.stack.slice(0, 3).join(' · ')}
+                    </td>
+                    <td
+                      className="py-3 px-5 text-right whitespace-nowrap"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <a
+                        href={project.repositoryUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-mono text-[11px] text-sky-400 hover:text-white transition-colors"
+                      >
+                        <span>GitHub</span>
+                        <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+                          open_in_new
+                        </span>
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>

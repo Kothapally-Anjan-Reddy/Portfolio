@@ -35,7 +35,7 @@ export function JourneySection({ onSelectCredential }: JourneySectionProps) {
               whileHover={{ y: -3 }}
               whileTap={{ scale: 0.99 }}
               onClick={() => onSelectCredential(entry)}
-              className="group text-left h-full min-h-[215px] rounded-xl glass-card border border-white/[0.08] hover:border-sky-400/55 p-gutter-lg flex flex-col justify-between gap-4 blue-card-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"
+              className="group text-left h-full min-h-[215px] rounded-xl glass-card hud-frame border border-white/[0.08] hover:border-violet-400/55 p-gutter-lg flex flex-col justify-between gap-4 blue-card-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"
             >
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">

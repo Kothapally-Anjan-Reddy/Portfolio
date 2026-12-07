@@ -31,7 +31,7 @@ export function Navbar({
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 w-full bg-[#070A10]/80 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
+    <header className="fixed top-0 left-0 right-0 z-40 w-full bg-[#050611]/84 backdrop-blur-xl border-b border-violet-500/20 shadow-[0_8px_32px_rgba(2,4,15,0.65)]">
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
         <a
           href="#home"
@@ -70,7 +70,7 @@ export function Navbar({
                   <motion.span
                     layoutId="navbar-active-pill"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-md bg-white/[0.08] border border-sky-400/35 shadow-[0_0_16px_rgba(56,189,248,0.18)]"
+                    className="absolute inset-0 rounded-md bg-violet-500/15 border border-violet-400/40 shadow-[0_0_18px_rgba(139,92,246,0.24)]"
                   />
                 )}
                 <span className="relative z-10">{item.label}</span>

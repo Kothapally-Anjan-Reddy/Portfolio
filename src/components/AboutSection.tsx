@@ -9,6 +9,14 @@ interface AboutSectionProps {
   onSelectCredential: (item: CredentialCardItem) => void;
 }
 
+const STANDING_ROWS = [
+  { metric: 'B.Tech CSE (GenAI Minor)', source: 'IIIT Dharwad', value: '8.99 / 10.0' },
+  { metric: 'Intermediate (12th)', source: 'Sri Chaitanya, Madhapur', value: '975 / 1000' },
+  { metric: 'Secondary (10th)', source: 'Sri Chaitanya Techno, ECIL', value: '10 / 10 CGPA' },
+  { metric: 'DSA & Ranked Contests', source: 'LeetCode & CodeChef', value: '250+ · 15+ Contests' },
+  { metric: 'National Ideathon (2025)', source: 'IIIT Delhi (350+ Teams)', value: 'Semifinalist' },
+];
+
 export function AboutSection({ onSelectCredential }: AboutSectionProps) {
   return (
     <section
@@ -31,43 +39,64 @@ export function AboutSection({ onSelectCredential }: AboutSectionProps) {
           </span>
         </div>
 
-        {/* Left: Academic Scores & Coding Numbers | Right: Equal-Height Clickable Credential Cards */}
+        {/* Left: Academic Scores, Coding Metrics & Galaxy Telemetry Table | Right: Equal-Height Clickable Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
-          {/* LEFT COLUMN: Numbers & Core Metrics */}
-          <div className="lg:col-span-5 rounded-xl glass-card border border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-gutter-md blue-card-hover">
-            <div className="flex flex-col gap-2">
-              <span className="font-mono text-[11px] text-sky-400 uppercase tracking-wider">
-                Verified Metrics &amp; Standing
-              </span>
-              <p className="font-body text-body-md text-dark-on-surface-variant text-pretty leading-relaxed">
-                Key academic benchmarks, competitive programming volume, and national competition
-                highlights. Select any card on the right to inspect full details.
-              </p>
+          {/* LEFT COLUMN: Numbers + Verified Standing Table */}
+          <div className="lg:col-span-5 rounded-xl glass-card hud-frame border border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-4 blue-card-hover">
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[11px] text-sky-400 uppercase tracking-wider">
+                  Verified Metrics Ledger
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-violet-300 uppercase">
+                  <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
+                  Synced
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                {ENGINEER_PROFILE.metrics.map((item) => (
+                  <div
+                    key={item.label}
+                    className="rounded-lg bg-white/[0.03] border border-white/[0.08] p-3 flex flex-col justify-between gap-0.5"
+                  >
+                    <span className="font-mono text-title-md sm:text-headline-sm text-sky-300 tabular-nums truncate">
+                      {item.value}
+                    </span>
+                    <span className="font-body text-[11px] text-dark-on-surface-variant truncate">
+                      {item.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              {ENGINEER_PROFILE.metrics.map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-lg bg-white/[0.03] border border-white/[0.08] p-3.5 flex flex-col justify-between gap-1"
-                >
-                  <span className="font-mono text-title-md sm:text-headline-sm text-sky-300 tabular-nums">
-                    {item.value}
-                  </span>
-                  <span className="font-body text-[12px] text-dark-on-surface-variant">
-                    {item.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="rounded-lg bg-indigo-500/10 border border-sky-400/25 px-3.5 py-2.5 flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] text-sky-200 uppercase tracking-wider">
-                IIIT Delhi Ideathon (2025)
-              </span>
-              <span className="font-mono text-[12px] text-white font-semibold whitespace-nowrap">
-                Semifinalist · 350+ Teams
-              </span>
+            {/* Structured Galaxy Telemetry Table */}
+            <div className="overflow-x-auto rounded-lg border border-white/[0.08] bg-[#040612]/65">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-white/[0.08] text-[10px] font-mono uppercase tracking-wider text-dark-on-surface-variant">
+                    <th className="py-2 px-3">Record</th>
+                    <th className="py-2 px-3">Source</th>
+                    <th className="py-2 px-3 text-right">Standing</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.06] text-[12px]">
+                  {STANDING_ROWS.map((row) => (
+                    <tr key={row.metric} className="galaxy-table-row">
+                      <td className="py-2 px-3 font-medium text-white whitespace-nowrap">
+                        {row.metric}
+                      </td>
+                      <td className="py-2 px-3 text-dark-on-surface-variant whitespace-nowrap">
+                        {row.source}
+                      </td>
+                      <td className="py-2 px-3 text-right font-mono text-sky-300 tabular-nums whitespace-nowrap">
+                        {row.value}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
 
@@ -80,7 +109,7 @@ export function AboutSection({ onSelectCredential }: AboutSectionProps) {
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.99 }}
                 onClick={() => onSelectCredential(item)}
-                className="group text-left h-full min-h-[192px] rounded-xl glass-card border border-white/[0.08] hover:border-sky-400/50 p-gutter-lg flex flex-col justify-between gap-3 blue-card-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"
+                className="group text-left h-full min-h-[192px] rounded-xl glass-card hud-frame border border-white/[0.08] hover:border-violet-400/55 p-gutter-lg flex flex-col justify-between gap-3 blue-card-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"
               >
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
@@ -102,7 +131,7 @@ export function AboutSection({ onSelectCredential }: AboutSectionProps) {
                 </div>
 
                 <div className="pt-2.5 border-t border-white/[0.08] flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] text-sky-200 truncate">
+                  <span className="font-mono text-[11px] text-violet-200 truncate">
                     {item.metric ?? item.organization}
                   </span>
                   <span className="inline-flex items-center gap-1 font-mono text-[11px] text-sky-400 shrink-0 group-hover:translate-x-0.5 transition-transform">

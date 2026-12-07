@@ -5,18 +5,13 @@ interface RocketSmokeTransitionProps {
   phase: 'idle' | 'entering' | 'exiting';
 }
 
+// Lightweight compositor-friendly smoke clouds (zero stacked CSS filter blurs)
 const SMOKE_PUFFS = [
-  { left: '4%', bottom: '-14%', size: 380, delay: 0.06 },
-  { left: '20%', bottom: '-18%', size: 460, delay: 0.02 },
-  { left: '40%', bottom: '-12%', size: 520, delay: 0.0 },
-  { left: '60%', bottom: '-16%', size: 460, delay: 0.03 },
-  { left: '80%', bottom: '-14%', size: 410, delay: 0.05 },
-  { left: '96%', bottom: '-12%', size: 360, delay: 0.08 },
-  { left: '14%', bottom: '18%', size: 440, delay: 0.12 },
-  { left: '48%', bottom: '24%', size: 540, delay: 0.09 },
-  { left: '82%', bottom: '20%', size: 440, delay: 0.13 },
-  { left: '32%', bottom: '50%', size: 480, delay: 0.17 },
-  { left: '70%', bottom: '50%', size: 470, delay: 0.19 },
+  { left: '8%', bottom: '-12%', size: 420, delay: 0.05 },
+  { left: '34%', bottom: '-15%', size: 520, delay: 0.01 },
+  { left: '66%', bottom: '-15%', size: 520, delay: 0.02 },
+  { left: '92%', bottom: '-12%', size: 420, delay: 0.06 },
+  { left: '50%', bottom: '20%', size: 580, delay: 0.08 },
 ];
 
 export function RocketSmokeTransition({ phase }: RocketSmokeTransitionProps) {
@@ -31,35 +26,35 @@ export function RocketSmokeTransition({ phase }: RocketSmokeTransitionProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.36 }}
+          transition={{ duration: 0.28 }}
           className="fixed inset-0 z-[70] pointer-events-none overflow-hidden"
         >
-          {/* Fullscreen Volumetric White Smoke & Mist Curtain */}
+          {/* Fullscreen Bright Mist Veil */}
           <motion.div
             initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 0.88, 1, 0.96] }}
+            animate={{ opacity: [0, 0.92, 1, 0.96] }}
             exit={{ opacity: 0 }}
             transition={{
-              duration: prefersReducedMotion ? 0.25 : 1.15,
+              duration: prefersReducedMotion ? 0.2 : 0.95,
               ease: 'easeInOut',
             }}
-            className="absolute inset-0 bg-gradient-to-t from-white via-slate-50 to-sky-50"
+            className="absolute inset-0 bg-gradient-to-t from-white via-slate-50 to-sky-50 will-change-opacity"
           />
 
           {!prefersReducedMotion && (
             <>
-              {/* Dense Layered Exhaust Smoke Plumes */}
+              {/* Volumetric Exhaust Smoke Clouds using pure radial gradients */}
               {SMOKE_PUFFS.map((puff, idx) => (
                 <motion.div
                   key={idx}
-                  initial={{ scale: 0.25, opacity: 0, y: 150 }}
+                  initial={{ scale: 0.35, opacity: 0, y: 120 }}
                   animate={{
-                    scale: [0.3, 1.6, 2.35],
-                    opacity: [0, 0.98, 0.94],
-                    y: [150, -40, -180],
+                    scale: [0.4, 1.55, 2.2],
+                    opacity: [0, 0.95, 0.9],
+                    y: [120, -30, -140],
                   }}
                   transition={{
-                    duration: 1.15,
+                    duration: 0.95,
                     delay: puff.delay,
                     ease: [0.22, 1, 0.36, 1],
                   }}
@@ -70,39 +65,39 @@ export function RocketSmokeTransition({ phase }: RocketSmokeTransitionProps) {
                     height: puff.size,
                     transform: 'translateX(-50%)',
                     background:
-                      'radial-gradient(circle, rgba(255,255,255,0.99) 0%, rgba(241,245,249,0.90) 52%, rgba(255,255,255,0) 76%)',
+                      'radial-gradient(circle, rgba(255,255,255,0.98) 0%, rgba(241,245,249,0.88) 48%, rgba(255,255,255,0) 74%)',
                   }}
-                  className="absolute rounded-full"
+                  className="absolute rounded-full will-change-transform"
                 />
               ))}
 
-              {/* Broad Thermal Ignition Bloom */}
+              {/* Warm Ignition Radial Glow */}
               <motion.div
-                initial={{ opacity: 0.92, scale: 0.65, y: phase === 'entering' ? 120 : -220 }}
+                initial={{ opacity: 0.9, scale: 0.7, y: phase === 'entering' ? 110 : -200 }}
                 animate={{
-                  opacity: [0.95, 0.9, 0.15],
-                  scale: [0.75, 1.75, 2.4],
-                  y: phase === 'entering' ? [120, -260, -680] : [-220, 80, 420],
+                  opacity: [0.95, 0.85, 0],
+                  scale: [0.8, 1.75, 2.2],
+                  y: phase === 'entering' ? [110, -240, -640] : [-200, 90, 420],
                 }}
-                transition={{ duration: 1.1, ease: 'easeInOut' }}
-                className="absolute left-1/2 bottom-0 -translate-x-1/2 w-[360px] h-[360px] rounded-full blur-3xl"
+                transition={{ duration: 0.92, ease: 'easeInOut' }}
+                className="absolute left-1/2 bottom-0 -translate-x-1/2 w-[360px] h-[360px] rounded-full will-change-transform"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(254,240,138,0.95) 0%, rgba(249,115,22,0.78) 44%, rgba(56,189,248,0.32) 74%, transparent 100%)',
+                    'radial-gradient(circle, rgba(254,240,138,0.88) 0%, rgba(249,115,22,0.58) 42%, rgba(56,189,248,0.22) 70%, transparent 92%)',
                 }}
               />
 
-              {/* Massive 75% Viewport Height Photorealistic Rocket + Incandescent Thruster Plume */}
+              {/* Massive 75% Screen Height Photorealistic Rocket + Thruster Flame */}
               <motion.div
                 initial={{
-                  y: phase === 'entering' ? '96vh' : '-92vh',
+                  y: phase === 'entering' ? '92vh' : '-88vh',
                   rotate: phase === 'entering' ? 0 : 180,
                 }}
                 animate={{
-                  y: phase === 'entering' ? '-92vh' : '98vh',
+                  y: phase === 'entering' ? '-88vh' : '94vh',
                   rotate: phase === 'entering' ? 0 : 180,
                 }}
-                transition={{ duration: 1.15, ease: [0.36, 0.04, 0.24, 1] }}
+                transition={{ duration: 0.95, ease: [0.36, 0.04, 0.24, 1] }}
                 className="absolute left-1/2 top-0 -translate-x-1/2 flex flex-col items-center will-change-transform"
               >
                 <div className="relative flex flex-col items-center">
@@ -110,28 +105,18 @@ export function RocketSmokeTransition({ phase }: RocketSmokeTransitionProps) {
                     src={launchRocketImg}
                     alt=""
                     draggable={false}
-                    className="relative z-10 h-[75vh] w-auto max-w-none drop-shadow-[0_24px_48px_rgba(15,23,42,0.5)]"
+                    className="relative z-10 h-[75vh] w-auto max-w-none drop-shadow-[0_18px_36px_rgba(15,23,42,0.45)]"
                   />
 
-                  {/* Towering Supersonic Exhaust Plume Behind Triple Nozzles */}
                   <div
                     className="relative z-0 -mt-3 flex flex-col items-center"
                     style={{ height: '38vh', width: '18vh' }}
                   >
                     <div
-                      className="h-full w-full rounded-full blur-md"
+                      className="h-full w-full rounded-full"
                       style={{
                         background:
-                          'radial-gradient(ellipse at 50% 6%, #FFFFFF 0%, #FEF08A 22%, #FB923C 54%, rgba(239,68,68,0.45) 78%, transparent 100%)',
-                      }}
-                    />
-                    <div
-                      className="absolute top-0 left-1/2 -translate-x-1/2 rounded-full blur-[2px]"
-                      style={{
-                        width: '7vh',
-                        height: '20vh',
-                        background:
-                          'linear-gradient(to bottom, #FFFFFF 0%, #FEF9C3 40%, rgba(251,146,60,0.45) 85%, transparent 100%)',
+                          'radial-gradient(ellipse at 50% 8%, #FFFFFF 0%, #FEF08A 24%, #FB923C 54%, rgba(239,68,68,0.25) 78%, transparent 95%)',
                       }}
                     />
                   </div>
@@ -143,9 +128,9 @@ export function RocketSmokeTransition({ phase }: RocketSmokeTransitionProps) {
           {/* Status Caption */}
           <div className="absolute inset-0 z-20 flex items-end justify-center pb-14">
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: [0, 1, 1], y: 0 }}
-              transition={{ duration: 0.55 }}
+              transition={{ duration: 0.45 }}
               className="px-5 py-2.5 rounded-full bg-slate-900/90 text-white font-mono text-label-sm uppercase tracking-widest shadow-xl border border-sky-400/45"
             >
               {phase === 'entering'

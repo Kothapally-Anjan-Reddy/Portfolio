@@ -16,7 +16,14 @@ export function MemoriesEntrySection({ onEnterMemories }: MemoriesEntrySectionPr
       className="w-full border-t border-white/[0.07] bg-transparent"
     >
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-16 lg:py-20">
-        <div className="relative overflow-hidden rounded-xl glass-card border border-white/[0.08] p-gutter-lg md:p-10 blue-card-hover">
+        <div className="relative overflow-hidden rounded-xl glass-card hud-frame border border-white/[0.08] p-gutter-lg md:p-10 blue-card-hover">
+          {/* Decorative Slow-Orbiting Galaxy Rings Backdrop */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 -top-24 w-80 h-80 rounded-full border border-violet-500/20 orbit-spin-slow"
+          >
+            <span className="absolute top-6 left-6 w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.85)]" />
+          </div>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
             <div className="lg:col-span-7 flex flex-col items-start gap-gutter-md">
               <span className="font-mono text-label-sm text-sky-400 uppercase tracking-wider">
@@ -62,7 +69,7 @@ export function MemoriesEntrySection({ onEnterMemories }: MemoriesEntrySectionPr
 
             {/* Overview Summary Card */}
             <div className="lg:col-span-5 flex items-center justify-center relative py-4">
-              <div className="w-full max-w-sm rounded-xl bg-[#05080F]/85 border border-sky-400/25 p-5 flex flex-col gap-4 shadow-[0_0_40px_-14px_rgba(56,189,248,0.3)]">
+              <div className="w-full max-w-sm rounded-xl bg-[#050814]/88 hud-frame border border-violet-400/30 p-5 flex flex-col gap-4 shadow-[0_0_48px_-14px_rgba(139,92,246,0.38)]">
                 <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
                   <span className="font-mono text-[11px] text-sky-400 uppercase tracking-wider">
                     Solar System Overview

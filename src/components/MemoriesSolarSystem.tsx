@@ -235,6 +235,10 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
     };
 
     const stepLoop = (now: number) => {
+      if (document.hidden) {
+        frameId = 0;
+        return;
+      }
       const anim = flightAnimRef.current;
       if (anim && anim.active) {
         const rawT = motionQuery.matches
@@ -292,8 +296,25 @@ export function MemoriesSolarSystem({ onExit }: MemoriesSolarSystemProps) {
       frameId = window.requestAnimationFrame(stepLoop);
     };
 
-    frameId = window.requestAnimationFrame(stepLoop);
-    return () => window.cancelAnimationFrame(frameId);
+    const handleVisibility = () => {
+      if (document.hidden) {
+        if (frameId !== 0) {
+          window.cancelAnimationFrame(frameId);
+          frameId = 0;
+        }
+      } else if (frameId === 0) {
+        frameId = window.requestAnimationFrame(stepLoop);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    if (!document.hidden) {
+      frameId = window.requestAnimationFrame(stepLoop);
+    }
+    return () => {
+      if (frameId !== 0) window.cancelAnimationFrame(frameId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
   }, []);
 
   // Re-calibrate docked camera framing cleanly on viewport resize

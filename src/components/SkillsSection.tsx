@@ -4,7 +4,7 @@ export function SkillsSection() {
   return (
     <section
       id="skills"
-      className="w-full border-t border-white/[0.07] bg-[#05080F]/28"
+      className="w-full border-t border-white/[0.07] bg-[#040612]/35"
     >
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-16 lg:py-20 flex flex-col gap-gutter-xl">
         <div className="flex flex-col gap-gutter-xs">
@@ -20,16 +20,16 @@ export function SkillsSection() {
           </p>
         </div>
 
-        {/* Modern 2x2 Bento Capability Matrix with Static Non-Clickable Badges */}
+        {/* Modern 2x2 Galaxy HUD Capability Cards with Static Non-Clickable Badges */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
           {SKILL_DOMAINS.map((domain) => (
             <div
               key={domain.id}
-              className="h-full rounded-xl glass-card border border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-5 blue-card-hover"
+              className="h-full rounded-xl glass-card hud-frame border border-white/[0.08] p-gutter-lg flex flex-col justify-between gap-5 blue-card-hover"
             >
               <div className="flex flex-col gap-3">
                 <div className="flex items-start gap-3.5">
-                  <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500/20 to-indigo-500/20 border border-sky-400/30 text-sky-300 shrink-0">
+                  <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500/25 via-violet-500/20 to-sky-500/20 border border-violet-400/35 text-sky-300 shrink-0 shadow-[0_0_20px_-6px_rgba(139,92,246,0.45)]">
                     <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                       {domain.icon}
                     </span>
@@ -50,7 +50,7 @@ export function SkillsSection() {
                       key={pt}
                       className="flex items-center gap-2 font-body text-[13px] text-slate-200"
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" aria-hidden="true" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-violet-400 shrink-0" aria-hidden="true" />
                       <span>{pt}</span>
                     </li>
                   ))}
@@ -69,6 +69,36 @@ export function SkillsSection() {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Concise Technical Reference Table */}
+        <div className="rounded-xl glass-card hud-frame border border-white/[0.08] overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-white/[0.08] text-[11px] font-mono uppercase tracking-wider text-dark-on-surface-variant bg-white/[0.02]">
+                  <th className="py-2.5 px-5">Domain</th>
+                  <th className="py-2.5 px-4">Core Tools &amp; Modules</th>
+                  <th className="py-2.5 px-5">Engineering Focus</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.06] text-[13px]">
+                {SKILL_DOMAINS.map((domain) => (
+                  <tr key={domain.id} className="galaxy-table-row">
+                    <td className="py-2.5 px-5 font-title font-semibold text-white whitespace-nowrap">
+                      {domain.title}
+                    </td>
+                    <td className="py-2.5 px-4 font-mono text-[11px] text-sky-300 whitespace-nowrap">
+                      {domain.pills.slice(0, 5).join(' · ')}
+                    </td>
+                    <td className="py-2.5 px-5 text-dark-on-surface-variant whitespace-nowrap">
+                      {domain.summary}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
