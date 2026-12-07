@@ -684,9 +684,9 @@ export const SOLAR_MILESTONES: SolarMilestone[] = [
     description:
       'Thank you sincerely for flying across every station to learn about my journey, scores, research interests, and engineering builds! 🙏🌌 If you have an interesting project or opportunity in mind, I would love to collaborate. 🚀✨',
     highlights: [
-      '🙏 Thank you for exploring every planet from Mercury all the way to Pluto!',
+      '🙏 Thank you for exploring every chapter from foundations to the grand finale!',
       '🚀 Excited for new engineering challenges, internships & meaningful collaborations',
-      '🪐 Head back to Neptune anytime to connect directly or return Home below',
+      '🪐 Head back one step to the Connect Hub anytime or return Home below',
     ],
     tags: ['Thank You 🙏', 'Collaborate 🚀', 'Stay Curious ✨'],
   },

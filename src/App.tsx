@@ -21,6 +21,7 @@ import { UniverseBackdrop } from './components/UniverseBackdrop';
 import { SectionReveal } from './components/SectionReveal';
 import { RocketSmokeTransition } from './components/RocketSmokeTransition';
 import { MemoriesSolarSystem } from './components/MemoriesSolarSystem';
+import { SolarParallaxStage } from './components/SolarParallaxStage';
 import type { CredentialCardItem, ProjectItem } from './data/portfolioData';
 
 const SECTION_IDS = ['home', 'projects', 'about', 'skills', 'journey', 'overview', 'contact'];
@@ -261,11 +262,7 @@ export default function App() {
         <RocketSmokeTransition phase={smokePhase} theme={theme} />
 
         {viewMode === 'memories' ? (
-          <MemoriesSolarSystem
-            onExit={handleExitMemories}
-            theme={theme}
-            onToggleTheme={toggleTheme}
-          />
+          <MemoriesSolarSystem onExit={handleExitMemories} />
         ) : (
           <>
             <Navbar
@@ -282,6 +279,8 @@ export default function App() {
                 onNavigateSection={handleNavigateSection}
                 onEnterMemories={handleEnterMemories}
               />
+
+              <SolarParallaxStage theme={theme} onEnterMemories={handleEnterMemories} />
 
               <SectionReveal>
                 <ProjectsSection onSelectProject={(project) => setSelectedProject(project)} />
